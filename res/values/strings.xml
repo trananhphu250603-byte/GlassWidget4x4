@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Widget Pro 4x4</string>
+    <string name="widget_name">Widget Pro 4x4 (Lịch Việt + Thời tiết + Mess/Zalo)</string>
+    <string name="widget_desc">Widget 4x4 v8: nhấn 1 lần xem trước nổi ngay trên màn hình chính, nhấn 2 lần mở thẳng app chat, quyền vị trí Luôn cho phép và bộ 12 icon thời tiết 3D chân thật ngày/đêm.</string>
+    <string name="listener_service_name">Đọc tin nhắn Mess &amp; Zalo cho Widget Pro 4x4</string>
+</resources>
