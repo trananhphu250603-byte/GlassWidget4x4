@@ -23,7 +23,6 @@ object WidgetPrefs {
     private const val KEY_WEATHER_LAT = "weather_lat"
     private const val KEY_WEATHER_LON = "weather_lon"
     private const val KEY_REFRESH_MINUTES = "refresh_minutes"
-    private const val KEY_LAST_APK_URL = "last_apk_url"
 
     private const val DEFAULT_CITY = "TP. Hồ Chí Minh"
     private const val DEFAULT_LAT = 10.8231f
@@ -121,12 +120,5 @@ object WidgetPrefs {
 
     fun setRefreshMinutes(context: Context, mins: Int) {
         prefs(context).edit().putInt(KEY_REFRESH_MINUTES, mins.coerceIn(5, 1440)).apply()
-    }
-
-    fun getLastApkUrl(context: Context): String =
-        prefs(context).getString(KEY_LAST_APK_URL, "")?.trim().orEmpty()
-
-    fun setLastApkUrl(context: Context, url: String) {
-        prefs(context).edit().putString(KEY_LAST_APK_URL, url.trim()).apply()
     }
 }

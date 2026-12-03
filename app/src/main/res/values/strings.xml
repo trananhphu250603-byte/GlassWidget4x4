@@ -2,6 +2,6 @@
 <resources>
     <string name="app_name">Widget Pro 4x4</string>
     <string name="widget_name">Widget Pro 4x4 (Lịch Việt + Thời tiết + Mess/Zalo)</string>
-    <string name="widget_desc">Widget 4x4 v4: cụm trên siêu gọn, khung ngăn xếp thông báo iOS lớn có xem trước, đếm chính xác Mess/Zalo và cập nhật trực tiếp qua APK.</string>
+    <string name="widget_desc">Widget 4x4 v5: cụm trên thu gọn tối đa, khung thông báo lớn, giao diện app tinh gọn và tự động cập nhật đè qua APK.</string>
     <string name="listener_service_name">Đọc tin nhắn Mess &amp; Zalo cho Widget Pro 4x4</string>
 </resources>

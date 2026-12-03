@@ -15,20 +15,20 @@
         android:gravity="top"
         android:orientation="horizontal"
         android:paddingStart="10dp"
-        android:paddingTop="7dp"
+        android:paddingTop="8dp"
         android:paddingEnd="10dp"
-        android:paddingBottom="14dp">
+        android:paddingBottom="15dp">
 
         <TextView
             android:id="@+id/item_msg_badge"
-            android:layout_width="25dp"
-            android:layout_height="25dp"
+            android:layout_width="27dp"
+            android:layout_height="27dp"
             android:layout_marginTop="1dp"
             android:background="@drawable/bg_icon_mess"
             android:gravity="center"
             android:text="M"
             android:textColor="#FFFFFF"
-            android:textSize="12sp"
+            android:textSize="12.5sp"
             android:textStyle="bold" />
 
         <LinearLayout
@@ -53,7 +53,7 @@
                     android:maxLines="1"
                     android:text="Người gửi"
                     android:textColor="#FFFFFF"
-                    android:textSize="12sp"
+                    android:textSize="12.5sp"
                     android:textStyle="bold" />
 
                 <TextView
@@ -63,9 +63,9 @@
                     android:layout_marginStart="5dp"
                     android:background="@drawable/bg_stack_count_pill"
                     android:paddingStart="6dp"
-                    android:paddingTop="1dp"
+                    android:paddingTop="1.5dp"
                     android:paddingEnd="6dp"
-                    android:paddingBottom="1dp"
+                    android:paddingBottom="1.5dp"
                     android:text="3 thông báo"
                     android:textColor="#09111C"
                     android:textSize="9sp"
@@ -86,18 +86,18 @@
                 android:id="@+id/item_msg_content"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
+                android:layout_marginTop="2.5dp"
                 android:ellipsize="end"
-                android:maxLines="2"
+                android:maxLines="3"
                 android:text="Nội dung tin nhắn mới nhất..."
-                android:textColor="#F0FFFFFF"
-                android:textSize="11.5sp" />
+                android:textColor="#F2FFFFFF"
+                android:textSize="12sp" />
 
             <TextView
                 android:id="@+id/item_msg_stack_hint"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
+                android:layout_marginTop="2.5dp"
                 android:text="Chạm để xem trước toàn bộ ngăn xếp • Mở chat"
                 android:textColor="#38BDF8"
                 android:textSize="9sp"
