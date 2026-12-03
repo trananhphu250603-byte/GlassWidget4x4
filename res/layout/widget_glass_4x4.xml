@@ -922,7 +922,7 @@
         android:layout_weight="1"
         android:orientation="vertical">
 
-        <!-- 4 nút Bung tất cả / Mess / Zalo / Xóa to rõ, dễ bấm -->
+        <!-- Thanh điều khiển ngăn xếp + nút tắt/mở các app đã chọn -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -950,14 +950,14 @@
                 android:background="@drawable/bg_badge_clear"
                 android:includeFontPadding="false"
                 android:maxLines="1"
-                android:paddingStart="8dp"
-                android:paddingTop="4dp"
-                android:paddingEnd="8dp"
-                android:paddingBottom="4dp"
+                android:paddingStart="7dp"
+                android:paddingTop="3.5dp"
+                android:paddingEnd="7dp"
+                android:paddingBottom="3.5dp"
                 android:singleLine="true"
                 android:text="Bung tất cả"
                 android:textColor="#38BDF8"
-                android:textSize="12sp"
+                android:textSize="11.5sp"
                 android:textStyle="bold" />
 
             <TextView
@@ -967,14 +967,14 @@
                 android:background="@drawable/bg_badge_mess"
                 android:includeFontPadding="false"
                 android:maxLines="1"
-                android:paddingStart="8dp"
-                android:paddingTop="4dp"
-                android:paddingEnd="8dp"
-                android:paddingBottom="4dp"
+                android:paddingStart="7dp"
+                android:paddingTop="3.5dp"
+                android:paddingEnd="7dp"
+                android:paddingBottom="3.5dp"
                 android:singleLine="true"
                 android:text="Mess 0"
                 android:textColor="#FFFFFF"
-                android:textSize="12sp"
+                android:textSize="11.5sp"
                 android:textStyle="bold" />
 
             <TextView
@@ -985,15 +985,34 @@
                 android:background="@drawable/bg_badge_zalo"
                 android:includeFontPadding="false"
                 android:maxLines="1"
-                android:paddingStart="8dp"
-                android:paddingTop="4dp"
-                android:paddingEnd="8dp"
-                android:paddingBottom="4dp"
+                android:paddingStart="7dp"
+                android:paddingTop="3.5dp"
+                android:paddingEnd="7dp"
+                android:paddingBottom="3.5dp"
                 android:singleLine="true"
                 android:text="Zalo 0"
                 android:textColor="#FFFFFF"
-                android:textSize="12sp"
+                android:textSize="11.5sp"
                 android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/badge_third_app"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="4dp"
+                android:background="@drawable/bg_badge_clear"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:paddingStart="7dp"
+                android:paddingTop="3.5dp"
+                android:paddingEnd="7dp"
+                android:paddingBottom="3.5dp"
+                android:singleLine="true"
+                android:text="App 0"
+                android:textColor="#93C5FD"
+                android:textSize="11.5sp"
+                android:textStyle="bold"
+                android:visibility="gone" />
 
             <TextView
                 android:id="@+id/btn_clear_msgs"
@@ -1003,14 +1022,14 @@
                 android:background="@drawable/bg_badge_clear"
                 android:includeFontPadding="false"
                 android:maxLines="1"
-                android:paddingStart="8dp"
-                android:paddingTop="4dp"
-                android:paddingEnd="8dp"
-                android:paddingBottom="4dp"
+                android:paddingStart="7dp"
+                android:paddingTop="3.5dp"
+                android:paddingEnd="7dp"
+                android:paddingBottom="3.5dp"
                 android:singleLine="true"
                 android:text="Xóa"
                 android:textColor="#F0FFFFFF"
-                android:textSize="12sp"
+                android:textSize="11.5sp"
                 android:textStyle="bold" />
         </LinearLayout>
 
