@@ -18,12 +18,6 @@ class ChatNotificationService : NotificationListenerService() {
         const val PKG_MESSENGER_LITE = "com.facebook.mlite"
         const val PKG_ZALO = "com.zing.zalo"
 
-        private val TARGET_APPS = mapOf(
-            PKG_MESSENGER to "MESS",
-            PKG_MESSENGER_LITE to "MESS",
-            PKG_ZALO to "ZALO"
-        )
-
         @Volatile
         private var instanceRef: WeakReference<ChatNotificationService>? = null
 
@@ -70,7 +64,7 @@ class ChatNotificationService : NotificationListenerService() {
     }
 
     override fun onNotificationRemoved(sbn: StatusBarNotification) {
-        if (sbn.packageName in TARGET_APPS) {
+        if (WidgetPrefs.isAppEnabled(applicationContext, sbn.packageName)) {
             MessageStore.removeByNotificationKey(applicationContext, sbn.key)
             GlassWidgetProvider.updateAllWidgets(applicationContext)
         }
@@ -78,7 +72,10 @@ class ChatNotificationService : NotificationListenerService() {
 
     @Suppress("DEPRECATION")
     private fun processNotification(sbn: StatusBarNotification): Boolean {
-        val appTag = TARGET_APPS[sbn.packageName] ?: return false
+        val pkg = sbn.packageName ?: return false
+        if (!WidgetPrefs.isAppEnabled(applicationContext, pkg)) return false
+
+        val appTag = MessageStore.normalizeTag("", pkg)
         val notification = sbn.notification ?: return false
 
         val flags = notification.flags
@@ -118,7 +115,7 @@ class ChatNotificationService : NotificationListenerService() {
                         id = "${sbn.key}_${safeTime}_${text.hashCode()}_$idx",
                         notificationKey = sbn.key,
                         appTag = appTag,
-                        packageName = sbn.packageName,
+                        packageName = pkg,
                         sender = msgSender,
                         content = text,
                         timestamp = safeTime
@@ -139,7 +136,7 @@ class ChatNotificationService : NotificationListenerService() {
                             id = "${sbn.key}_line_${safeTime}_${line.hashCode()}_$idx",
                             notificationKey = sbn.key,
                             appTag = appTag,
-                            packageName = sbn.packageName,
+                            packageName = pkg,
                             sender = defaultTitle,
                             content = line,
                             timestamp = safeTime
@@ -161,7 +158,7 @@ class ChatNotificationService : NotificationListenerService() {
                     id = "${sbn.key}_${fallbackTime}_${rawText.hashCode()}",
                     notificationKey = sbn.key,
                     appTag = appTag,
-                    packageName = sbn.packageName,
+                    packageName = pkg,
                     sender = defaultTitle,
                     content = rawText,
                     timestamp = fallbackTime

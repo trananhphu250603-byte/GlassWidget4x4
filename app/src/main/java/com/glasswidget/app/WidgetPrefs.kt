@@ -18,6 +18,7 @@ object WidgetPrefs {
 
     private const val KEY_STACK_BY_SENDER = "stack_by_sender"
     private const val KEY_CUSTOM_DEVICE_NAME = "custom_device_name"
+    private const val KEY_ENABLED_APPS = "v10_enabled_chat_apps"
 
     private const val KEY_WEATHER_CITY = "weather_city"
     private const val KEY_WEATHER_LAT = "weather_lat"
@@ -25,7 +26,6 @@ object WidgetPrefs {
     private const val KEY_REFRESH_MINUTES = "refresh_minutes"
     private const val KEY_USE_GPS_AUTO = "use_gps_auto"
 
-    // V7: Tùy chỉnh kích cỡ từng thành phần & bo góc Widget
     private const val KEY_SIZE_CLOCK = "v7_size_clock"
     private const val KEY_SIZE_DATE = "v7_size_date"
     private const val KEY_SIZE_STATS = "v7_size_stats"
@@ -35,7 +35,6 @@ object WidgetPrefs {
     private const val KEY_SIZE_MSG = "v7_size_msg"
     private const val KEY_CORNER_LEVEL = "v7_corner_level"
 
-    // Giá trị mặc định bản V7 (Đồng hồ & 4 nút thông báo lớn hơn bản V6)
     const val MIN_CLOCK = 24
     const val MAX_CLOCK = 52
     const val DEFAULT_CLOCK = 40
@@ -64,7 +63,13 @@ object WidgetPrefs {
     const val MAX_MSG = 15
     const val DEFAULT_MSG = 10
 
-    const val DEFAULT_CORNER_LEVEL = 1 // 0 = 14dp, 1 = 24dp, 2 = 32dp
+    const val DEFAULT_CORNER_LEVEL = 1
+
+    private val DEFAULT_ENABLED_APPS = linkedSetOf(
+        "com.facebook.orca",
+        "com.facebook.mlite",
+        "com.zing.zalo"
+    )
 
     private const val DEFAULT_CITY = "TP. Hồ Chí Minh"
     private const val DEFAULT_LAT = 10.8231f
@@ -72,6 +77,47 @@ object WidgetPrefs {
 
     private fun prefs(context: Context) =
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+
+    fun getEnabledPackages(context: Context): LinkedHashSet<String> {
+        val raw = prefs(context).getString(KEY_ENABLED_APPS, null)
+        if (raw == null) {
+            return LinkedHashSet(DEFAULT_ENABLED_APPS)
+        }
+        if (raw.isBlank()) {
+            return LinkedHashSet()
+        }
+        val set = LinkedHashSet<String>()
+        for (part in raw.split(",")) {
+            val trimmed = part.trim()
+            if (trimmed.isNotEmpty()) {
+                set.add(trimmed)
+            }
+        }
+        return set
+    }
+
+    fun setEnabledPackages(context: Context, packages: Collection<String>) {
+        val cleaned = packages.map { it.trim() }.filter { it.isNotEmpty() }.distinct()
+        prefs(context).edit()
+            .putString(KEY_ENABLED_APPS, cleaned.joinToString(","))
+            .apply()
+    }
+
+    fun isAppEnabled(context: Context, packageName: String): Boolean {
+        if (packageName.isEmpty()) return false
+        return packageName in getEnabledPackages(context)
+    }
+
+    fun setAppEnabled(context: Context, packageName: String, enabled: Boolean) {
+        if (packageName.isEmpty()) return
+        val current = getEnabledPackages(context)
+        if (enabled) {
+            current.add(packageName)
+        } else {
+            current.remove(packageName)
+        }
+        setEnabledPackages(context, current)
+    }
 
     fun getThemeStyle(context: Context): Int =
         prefs(context).getInt(KEY_THEME_STYLE, 2).coerceIn(0, 2)
@@ -208,7 +254,6 @@ object WidgetPrefs {
         prefs(context).edit().putBoolean(KEY_USE_GPS_AUTO, enabled).apply()
     }
 
-    // ---- Kích thước các thành phần ----
     fun getClockSize(context: Context): Int =
         prefs(context).getInt(KEY_SIZE_CLOCK, DEFAULT_CLOCK).coerceIn(MIN_CLOCK, MAX_CLOCK)
 

@@ -32,12 +32,14 @@ object MessageItemViewBuilder {
         views.setTextColor(R.id.item_msg_content, if (isLight) Color.parseColor("#334155") else Color.parseColor("#E6FFFFFF"))
         views.setTextColor(R.id.item_msg_time, if (isLight) Color.parseColor("#64748B") else Color.parseColor("#99FFFFFF"))
 
-        if (item.appTag == "ZALO") {
-            views.setTextViewText(R.id.item_msg_badge, "Z")
-            views.setInt(R.id.item_msg_badge, "setBackgroundResource", R.drawable.bg_icon_zalo)
+        val appIconBmp = AppIconHelper.getCircularAppIconBitmap(context, item.packageName, 72)
+        if (appIconBmp != null) {
+            views.setImageViewBitmap(R.id.item_msg_app_icon, appIconBmp)
         } else {
-            views.setTextViewText(R.id.item_msg_badge, "M")
-            views.setInt(R.id.item_msg_badge, "setBackgroundResource", R.drawable.bg_icon_mess)
+            views.setImageViewResource(
+                R.id.item_msg_app_icon,
+                if (item.appTag == "ZALO") R.drawable.bg_icon_zalo else R.drawable.bg_icon_mess
+            )
         }
 
         if (item.messageCount > 1) {

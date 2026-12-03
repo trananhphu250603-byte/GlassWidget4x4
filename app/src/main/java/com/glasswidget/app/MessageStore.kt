@@ -11,7 +11,7 @@ import java.util.concurrent.ConcurrentHashMap
 data class ChatMessage(
     val id: String,
     val notificationKey: String,
-    val appTag: String,        // "MESS" hoặc "ZALO"
+    val appTag: String,
     val packageName: String,
     val sender: String,
     val content: String,
@@ -31,7 +31,7 @@ data class DisplayMessageItem(
 object MessageStore {
     private const val PREFS_NAME = "glass_widget_msgs_v4"
     private const val KEY_MESSAGES = "messages_json"
-    private const val MAX_STORED_MESSAGES = 100
+    private const val MAX_STORED_MESSAGES = 120
 
     private val contentIntents = ConcurrentHashMap<String, PendingIntent>()
     @Volatile
@@ -49,14 +49,16 @@ object MessageStore {
         val up = rawTag.trim().uppercase(Locale.US)
         return when {
             up == "ZALO" || pkg.contains("zalo", ignoreCase = true) -> "ZALO"
-            else -> "MESS"
+            up == "MESS" || pkg == "com.facebook.orca" || pkg == "com.facebook.mlite" -> "MESS"
+            up.isNotEmpty() -> up
+            else -> "APP"
         }
     }
 
     @Synchronized
     fun addMessages(context: Context, incoming: List<ChatMessage>): Boolean {
         if (incoming.isEmpty()) return false
-        val list = getAll(context).toMutableList()
+        val list = getAllRaw(context).toMutableList()
         var changed = false
 
         for (rawMsg in incoming) {
@@ -65,7 +67,7 @@ object MessageStore {
             val alreadyExists = list.any { existing ->
                 (existing.id.isNotEmpty() && existing.id == msg.id) ||
                     (
-                        existing.appTag == msg.appTag &&
+                        existing.packageName == msg.packageName &&
                             existing.sender.equals(msg.sender, ignoreCase = true) &&
                             existing.content == msg.content &&
                             kotlin.math.abs(existing.timestamp - msg.timestamp) < 3_000L
@@ -87,20 +89,35 @@ object MessageStore {
     @Synchronized
     fun removeByNotificationKey(context: Context, key: String) {
         contentIntents.remove(key)
-        val list = getAll(context).filterNot { it.notificationKey == key }
+        val list = getAllRaw(context).filterNot { it.notificationKey == key }
         saveAll(context, list)
     }
 
     @Synchronized
-    fun removeThread(context: Context, appTag: String, sender: String) {
-        val normTag = normalizeTag(appTag, "")
-        val all = getAll(context)
-        all.filter { it.appTag == normTag && it.sender.equals(sender, ignoreCase = true) }
-            .forEach { contentIntents.remove(it.notificationKey) }
+    fun removeThread(context: Context, packageName: String, appTag: String, sender: String) {
+        val normTag = normalizeTag(appTag, packageName)
+        val all = getAllRaw(context)
+        all.filter {
+            matchesThread(it, packageName, normTag, sender)
+        }.forEach { contentIntents.remove(it.notificationKey) }
         val remaining = all.filterNot {
-            it.appTag == normTag && it.sender.equals(sender, ignoreCase = true)
+            matchesThread(it, packageName, normTag, sender)
         }
         saveAll(context, remaining)
+    }
+
+    private fun matchesThread(
+        msg: ChatMessage,
+        packageName: String,
+        normTag: String,
+        sender: String
+    ): Boolean {
+        val sameApp = if (packageName.isNotEmpty()) {
+            msg.packageName == packageName
+        } else {
+            normalizeTag(msg.appTag, msg.packageName) == normTag
+        }
+        return sameApp && msg.sender.equals(sender, ignoreCase = true)
     }
 
     @SuppressLint("ApplySharedPref")
@@ -115,7 +132,7 @@ object MessageStore {
     }
 
     @Synchronized
-    fun getAll(context: Context): List<ChatMessage> {
+    private fun getAllRaw(context: Context): List<ChatMessage> {
         memoryCache?.let { return it }
         val raw = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .getString(KEY_MESSAGES, null)
@@ -149,10 +166,18 @@ object MessageStore {
         return sorted
     }
 
-    fun getMessagesForSender(context: Context, appTag: String, sender: String): List<ChatMessage> {
-        val normTag = normalizeTag(appTag, "")
+    fun getAll(context: Context): List<ChatMessage> {
+        val enabledPkgs = WidgetPrefs.getEnabledPackages(context)
+        if (enabledPkgs.isEmpty()) return emptyList()
+        return getAllRaw(context).filter { msg ->
+            msg.packageName.isNotEmpty() && msg.packageName in enabledPkgs
+        }
+    }
+
+    fun getMessagesForSender(context: Context, packageName: String, appTag: String, sender: String): List<ChatMessage> {
+        val normTag = normalizeTag(appTag, packageName)
         return getAll(context)
-            .filter { it.appTag == normTag && it.sender.equals(sender, ignoreCase = true) }
+            .filter { matchesThread(it, packageName, normTag, sender) }
             .sortedBy { it.timestamp }
     }
 
@@ -165,7 +190,7 @@ object MessageStore {
         return if (WidgetPrefs.isStackBySender(context)) {
             val grouped = LinkedHashMap<String, MutableList<ChatMessage>>()
             for (msg in all) {
-                val groupId = "${msg.appTag}|${msg.sender.lowercase(Locale.getDefault())}"
+                val groupId = "${msg.packageName}|${msg.sender.lowercase(Locale.getDefault())}"
                 grouped.getOrPut(groupId) { mutableListOf() }.add(msg)
             }
 

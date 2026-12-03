@@ -5,6 +5,7 @@ import android.graphics.Color
 import android.os.Bundle
 import android.view.Gravity
 import android.widget.Button
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
@@ -82,22 +83,24 @@ class MessagePreviewActivity : AppCompatActivity() {
     private fun renderPreviewUi() {
         setContentView(R.layout.activity_message_preview)
 
-        val badgeView = findViewById<TextView>(R.id.tv_preview_badge)
+        val iconView = findViewById<ImageView>(R.id.iv_preview_app_icon)
         val senderView = findViewById<TextView>(R.id.tv_preview_sender)
         val subtitleView = findViewById<TextView>(R.id.tv_preview_subtitle)
         val container = findViewById<LinearLayout>(R.id.preview_messages_container)
 
         senderView.text = currentSender.ifEmpty { "Tin nhắn mới" }
-        if (currentAppTag == "ZALO") {
-            badgeView.text = "Z"
-            badgeView.setBackgroundResource(R.drawable.bg_icon_zalo)
-        } else {
-            badgeView.text = "M"
-            badgeView.setBackgroundResource(R.drawable.bg_icon_mess)
+        val resolvedPkg = when {
+            currentPkg.isNotEmpty() -> currentPkg
+            currentAppTag == "ZALO" -> ChatNotificationService.PKG_ZALO
+            else -> ChatNotificationService.PKG_MESSENGER
+        }
+        val iconBmp = AppIconHelper.getCircularAppIconBitmap(this, resolvedPkg, 96)
+        if (iconBmp != null) {
+            iconView.setImageBitmap(iconBmp)
         }
 
-        val messages = MessageStore.getMessagesForSender(this, currentAppTag, currentSender)
-        val appLabel = if (currentAppTag == "ZALO") "Zalo" else "Messenger"
+        val messages = MessageStore.getMessagesForSender(this, currentPkg, currentAppTag, currentSender)
+        val appLabel = AppIconHelper.getAppLabel(this, resolvedPkg)
         subtitleView.text = "$appLabel • ${messages.size} tin nhắn • Chạm lần 2 vào tin để mở app"
 
         val timeFmt = SimpleDateFormat("HH:mm", Locale.getDefault())
@@ -158,7 +161,7 @@ class MessagePreviewActivity : AppCompatActivity() {
         findViewById<TextView>(R.id.btn_preview_close).setOnClickListener { closeCleanly() }
 
         findViewById<Button>(R.id.btn_preview_dismiss).setOnClickListener {
-            MessageStore.removeThread(this, currentAppTag, currentSender)
+            MessageStore.removeThread(this, currentPkg, currentAppTag, currentSender)
             GlassWidgetProvider.updateAllWidgets(this)
             closeCleanly()
         }

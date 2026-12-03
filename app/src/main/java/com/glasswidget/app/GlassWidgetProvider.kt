@@ -408,12 +408,77 @@ class GlassWidgetProvider : AppWidgetProvider() {
             views.setTextViewTextSize(R.id.btn_expand_toggle, TypedValue.COMPLEX_UNIT_SP, pillsSp)
             views.setTextViewTextSize(R.id.badge_mess_count, TypedValue.COMPLEX_UNIT_SP, pillsSp)
             views.setTextViewTextSize(R.id.badge_zalo_count, TypedValue.COMPLEX_UNIT_SP, pillsSp)
+            views.setTextViewTextSize(R.id.badge_third_app, TypedValue.COMPLEX_UNIT_SP, pillsSp)
             views.setTextViewTextSize(R.id.btn_clear_msgs, TypedValue.COMPLEX_UNIT_SP, pillsSp)
 
+            val enabledPkgs = WidgetPrefs.getEnabledPackages(context).toList()
+            val messPkgs = enabledPkgs.filter { it == "com.facebook.orca" || it == "com.facebook.mlite" }
+            val hasZalo = "com.zing.zalo" in enabledPkgs
+            val otherPkgs = enabledPkgs.filterNot {
+                it == "com.facebook.orca" || it == "com.facebook.mlite" || it == "com.zing.zalo"
+            }
+
+            if (messPkgs.isNotEmpty() || enabledPkgs.isEmpty()) {
+                val targetMessPkg = messPkgs.firstOrNull() ?: ChatNotificationService.PKG_MESSENGER
+                val mCnt = allMessages.count { it.packageName in messPkgs }
+                views.setViewVisibility(R.id.badge_mess_count, View.VISIBLE)
+                views.setTextViewText(R.id.badge_mess_count, "Mess $mCnt")
+                views.setOnClickPendingIntent(
+                    R.id.badge_mess_count,
+                    createOpenAppPendingIntent(context, targetMessPkg, 201)
+                )
+            } else if (otherPkgs.isNotEmpty()) {
+                val firstOther = otherPkgs[0]
+                val oCnt = allMessages.count { it.packageName == firstOther }
+                val shortLbl = AppIconHelper.shortLabelForPackage(context, firstOther)
+                views.setViewVisibility(R.id.badge_mess_count, View.VISIBLE)
+                views.setTextViewText(R.id.badge_mess_count, "$shortLbl $oCnt")
+                views.setOnClickPendingIntent(
+                    R.id.badge_mess_count,
+                    createOpenAppPendingIntent(context, firstOther, 201)
+                )
+            } else {
+                views.setViewVisibility(R.id.badge_mess_count, View.GONE)
+            }
+
+            if (hasZalo || enabledPkgs.isEmpty()) {
+                val zCnt = allMessages.count { it.packageName == ChatNotificationService.PKG_ZALO }
+                views.setViewVisibility(R.id.badge_zalo_count, View.VISIBLE)
+                views.setTextViewText(R.id.badge_zalo_count, "Zalo $zCnt")
+                views.setOnClickPendingIntent(
+                    R.id.badge_zalo_count,
+                    createOpenAppPendingIntent(context, ChatNotificationService.PKG_ZALO, 202)
+                )
+            } else if (messPkgs.isNotEmpty() && otherPkgs.isNotEmpty()) {
+                val secondOther = otherPkgs[0]
+                val oCnt = allMessages.count { it.packageName == secondOther }
+                val shortLbl = AppIconHelper.shortLabelForPackage(context, secondOther)
+                views.setViewVisibility(R.id.badge_zalo_count, View.VISIBLE)
+                views.setTextViewText(R.id.badge_zalo_count, "$shortLbl $oCnt")
+                views.setOnClickPendingIntent(
+                    R.id.badge_zalo_count,
+                    createOpenAppPendingIntent(context, secondOther, 202)
+                )
+            } else {
+                views.setViewVisibility(R.id.badge_zalo_count, View.GONE)
+            }
+
+            val extraAppPkg = if (messPkgs.isNotEmpty() && hasZalo) otherPkgs.firstOrNull() else null
+            if (extraAppPkg != null) {
+                val eCnt = allMessages.count { it.packageName == extraAppPkg }
+                val shortLbl = AppIconHelper.shortLabelForPackage(context, extraAppPkg)
+                views.setViewVisibility(R.id.badge_third_app, View.VISIBLE)
+                views.setTextViewText(R.id.badge_third_app, "$shortLbl $eCnt")
+                views.setOnClickPendingIntent(
+                    R.id.badge_third_app,
+                    createOpenAppPendingIntent(context, extraAppPkg, 203)
+                )
+            } else {
+                views.setViewVisibility(R.id.badge_third_app, View.GONE)
+            }
+
             views.setTextColor(R.id.tv_msg_header, secondaryColor)
-            views.setTextViewText(R.id.badge_mess_count, "Mess $messCount")
-            views.setTextViewText(R.id.badge_zalo_count, "Zalo $zaloCount")
-            if (pillsSp >= 13f) {
+            if (pillsSp >= 13f || extraAppPkg != null) {
                 views.setViewVisibility(R.id.tv_msg_header, View.GONE)
             } else {
                 views.setViewVisibility(R.id.tv_msg_header, View.VISIBLE)
@@ -429,7 +494,7 @@ class GlassWidgetProvider : AppWidgetProvider() {
                 if (isStacked) "Bung tất cả" else "Xếp ngăn"
             )
 
-            // Android 12+ (API 31+): gắn trực tiếp RemoteCollectionItems vào cùng 1 RemoteViews -> cập nhật tức thì!
+                        // Android 12+ (API 31+): gắn trực tiếp RemoteCollectionItems vào cùng 1 RemoteViews -> cập nhật tức thì!
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 val builder = RemoteViews.RemoteCollectionItems.Builder()
                 displayItems.forEachIndexed { idx, item ->

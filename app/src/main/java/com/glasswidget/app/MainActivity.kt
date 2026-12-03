@@ -11,6 +11,9 @@ import android.graphics.Color
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.text.Editable
+import android.text.TextWatcher
+import android.view.Gravity
 import android.provider.Settings
 import android.util.TypedValue
 import android.view.View
@@ -118,6 +121,10 @@ class MainActivity : AppCompatActivity() {
     private lateinit var swShowSolar: SwitchCompat
     private lateinit var swShowLunar: SwitchCompat
     private lateinit var swStackMode: SwitchCompat
+    private lateinit var tvSelectedAppsSummary: TextView
+    private lateinit var etFilterApps: EditText
+    private lateinit var containerChatAppsList: LinearLayout
+    private var allCandidateApps: List<InstalledChatApp> = emptyList()
 
     private var appWidgetId = AppWidgetManager.INVALID_APPWIDGET_ID
 
@@ -221,6 +228,9 @@ class MainActivity : AppCompatActivity() {
         swShowSolar = findViewById(R.id.sw_show_solar)
         swShowLunar = findViewById(R.id.sw_show_lunar)
         swStackMode = findViewById(R.id.sw_stack_mode)
+        tvSelectedAppsSummary = findViewById(R.id.tv_selected_apps_summary)
+        etFilterApps = findViewById(R.id.et_filter_apps)
+        containerChatAppsList = findViewById(R.id.container_chat_apps_list)
     }
 
     private fun syncInitialState() {
@@ -239,6 +249,7 @@ class MainActivity : AppCompatActivity() {
         etDeviceName.setText(WidgetPrefs.getCustomDeviceName(this))
 
         syncSizeSlidersUi()
+        populateAppPickerList()
         refreshThemeUi()
         refreshLayoutStyleUi()
         refreshIntervalUi()
@@ -298,6 +309,107 @@ class MainActivity : AppCompatActivity() {
             override fun onStartTrackingTouch(sb: SeekBar?) {}
             override fun onStopTrackingTouch(sb: SeekBar?) {}
         })
+    }
+
+    private fun populateAppPickerList() {
+        allCandidateApps = AppIconHelper.listCandidateApps(this)
+        renderFilteredApps(etFilterApps.text?.toString().orEmpty())
+        refreshSelectedAppsSummary()
+    }
+
+    private fun refreshSelectedAppsSummary() {
+        val enabled = WidgetPrefs.getEnabledPackages(this)
+        if (enabled.isEmpty()) {
+            tvSelectedAppsSummary.text = "Đang hiện: Chưa bật ứng dụng nào"
+            tvSelectedAppsSummary.setTextColor(Color.parseColor("#FB923C"))
+        } else {
+            val names = enabled.map { AppIconHelper.getAppLabel(this, it) }
+            tvSelectedAppsSummary.text = "Đang hiện (${names.size}): ${names.joinToString(", ")}"
+            tvSelectedAppsSummary.setTextColor(Color.parseColor("#4ADE80"))
+        }
+    }
+
+    private fun renderFilteredApps(query: String) {
+        containerChatAppsList.removeAllViews()
+        val q = query.trim().lowercase(Locale.getDefault())
+        val filtered = if (q.isEmpty()) {
+            allCandidateApps
+        } else {
+            allCandidateApps.filter {
+                it.appName.lowercase(Locale.getDefault()).contains(q) ||
+                    it.packageName.lowercase(Locale.getDefault()).contains(q)
+            }
+        }
+
+        val enabledSet = WidgetPrefs.getEnabledPackages(this)
+        val density = resources.displayMetrics.density
+        val padH = (10 * density).toInt()
+        val padV = (7 * density).toInt()
+        val iconPx = (32 * density).toInt()
+        val marginB = (6 * density).toInt()
+
+        for (app in filtered) {
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setBackgroundResource(R.drawable.bg_msg_row)
+                setPadding(padH, padV, padH, padV)
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply {
+                    bottomMargin = marginB
+                }
+            }
+
+            val ivIcon = ImageView(this).apply {
+                layoutParams = LinearLayout.LayoutParams(iconPx, iconPx)
+                scaleType = ImageView.ScaleType.FIT_CENTER
+                if (app.iconBitmap != null) {
+                    setImageBitmap(app.iconBitmap)
+                }
+            }
+
+            val textCol = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+                    marginStart = (10 * density).toInt()
+                }
+            }
+
+            val tvName = TextView(this).apply {
+                text = app.appName
+                setTextColor(Color.WHITE)
+                textSize = 13.5f
+                maxLines = 1
+            }
+
+            val tvPkg = TextView(this).apply {
+                text = app.packageName
+                setTextColor(Color.parseColor("#80FFFFFF"))
+                textSize = 10f
+                maxLines = 1
+            }
+
+            textCol.addView(tvName)
+            textCol.addView(tvPkg)
+
+            val sw = SwitchCompat(this).apply {
+                isChecked = app.packageName in enabledSet
+                setOnCheckedChangeListener { _, isChecked ->
+                    WidgetPrefs.setAppEnabled(this@MainActivity, app.packageName, isChecked)
+                    refreshSelectedAppsSummary()
+                    ChatNotificationService.syncActiveNotificationsIfConnected()
+                    GlassWidgetProvider.updateAllWidgets(this@MainActivity)
+                }
+            }
+
+            row.setOnClickListener { sw.toggle() }
+            row.addView(ivIcon)
+            row.addView(textCol)
+            row.addView(sw)
+            containerChatAppsList.addView(row)
+        }
     }
 
     private fun setupListeners() {
@@ -544,6 +656,14 @@ class MainActivity : AppCompatActivity() {
             ).show()
         }
 
+        etFilterApps.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                renderFilteredApps(s?.toString().orEmpty())
+            }
+            override fun afterTextChanged(s: Editable?) {}
+        })
+
         findViewById<Button>(R.id.btn_clear_all_app).setOnClickListener {
             MessageStore.clearAll(this)
             GlassWidgetProvider.updateAllWidgets(this)
@@ -588,6 +708,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun applyAndRefreshAll() {
         syncSizeSlidersUi()
+        populateAppPickerList()
         refreshThemeUi()
         refreshLayoutStyleUi()
         refreshLivePreview()
