@@ -97,7 +97,7 @@ class MainActivity : AppCompatActivity() {
                 Toast.makeText(this, "Hãy nhập tên tỉnh hoặc thành phố", Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
-            tvWeatherStatus.text = "Đang tìm "$query"..."
+           tvWeatherStatus.text = "Đang tìm '$query'..."
             Thread {
                 val found = WeatherHelper.searchCitySync(query)
                 if (found != null) {
@@ -121,7 +121,7 @@ class MainActivity : AppCompatActivity() {
                         refreshWeatherStatusUi()
                         Toast.makeText(
                             this,
-                            "Không tìm thấy thành phố "$query". Thử gõ không dấu (VD: Da Nang, Ha Noi).",
+                         "Không tìm thấy thành phố '$query'. Thử gõ không dấu (VD: Da Nang, Ha Noi).",
                             Toast.LENGTH_LONG
                         ).show()
                     }
