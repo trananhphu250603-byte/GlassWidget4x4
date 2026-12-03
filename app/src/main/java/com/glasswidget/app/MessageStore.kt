@@ -132,8 +132,7 @@ object MessageStore {
                 val body = if (msgs.size == 1) {
                     newest.content
                 } else {
-                    top3.joinToString("
-") { "• ${it.content}" }
+                 top3.joinToString("\n") { "• ${it.content}" }
                 }
                 DisplayMessageItem(
                     notificationKey = newest.notificationKey,
