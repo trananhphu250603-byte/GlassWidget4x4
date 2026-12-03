@@ -1,9 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="bg_dark">#0D0E14</color>
+    <color name="bg_dark">#0D101B</color>
+    <color name="card_dark">#151929</color>
     <color name="text_primary">#FFFFFF</color>
     <color name="text_secondary">#B8FFFFFF</color>
     <color name="text_muted">#80FFFFFF</color>
+    <color name="accent_indigo">#6366F1</color>
     <color name="accent_green">#4ADE80</color>
     <color name="accent_orange">#FB923C</color>
     <color name="accent_purple">#A78BFA</color>

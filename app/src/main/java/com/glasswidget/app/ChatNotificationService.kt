@@ -77,7 +77,6 @@ class ChatNotificationService : NotificationListenerService() {
         val fallbackTime = if (sbn.postTime > 0) sbn.postTime else System.currentTimeMillis()
         val extracted = mutableListOf<ChatMessage>()
 
-        // 1. Ưu tiên đọc toàn bộ ngăn xếp tin nhắn từ MessagingStyle (Messenger & Zalo đều hỗ trợ)
         val parcelables = extras.getParcelableArray(Notification.EXTRA_MESSAGES)
         if (parcelables != null && parcelables.isNotEmpty()) {
             for ((idx, item) in parcelables.withIndex()) {
@@ -108,7 +107,6 @@ class ChatNotificationService : NotificationListenerService() {
             }
         }
 
-        // 2. Nếu không có MessagingStyle, thử đọc InboxStyle (nhiều dòng)
         if (extracted.isEmpty()) {
             val textLines = extras.getCharSequenceArray(Notification.EXTRA_TEXT_LINES)
             if (textLines != null && textLines.isNotEmpty()) {
@@ -130,7 +128,6 @@ class ChatNotificationService : NotificationListenerService() {
             }
         }
 
-        // 3. Fallback: đọc tin nhắn đơn lẻ tiêu chuẩn
         if (extracted.isEmpty()) {
             val rawText = extras.getCharSequence(Notification.EXTRA_BIG_TEXT)?.toString()?.trim()
                 ?.takeIf { it.isNotEmpty() }

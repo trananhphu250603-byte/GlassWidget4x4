@@ -23,14 +23,16 @@
             android:orientation="vertical"
             android:paddingEnd="5dp">
 
+            <!-- Đồng hồ 24h -->
             <LinearLayout
+                android:id="@+id/clock_group_24"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:gravity="bottom"
                 android:orientation="horizontal">
 
                 <TextClock
-                    android:id="@+id/clock_hm"
+                    android:id="@+id/clock_hm_24"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:fontFamily="sans-serif-medium"
@@ -42,7 +44,43 @@
                     android:textStyle="bold" />
 
                 <TextClock
-                    android:id="@+id/clock_sec"
+                    android:id="@+id/clock_sec_24"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="2dp"
+                    android:layout_marginBottom="4dp"
+                    android:fontFamily="sans-serif-medium"
+                    android:format12Hour="ss"
+                    android:format24Hour="ss"
+                    android:includeFontPadding="false"
+                    android:textColor="#CCFFFFFF"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <!-- Đồng hồ 12h -->
+            <LinearLayout
+                android:id="@+id/clock_group_12"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="bottom"
+                android:orientation="horizontal"
+                android:visibility="gone">
+
+                <TextClock
+                    android:id="@+id/clock_hm_12"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="sans-serif-medium"
+                    android:format12Hour="hh:mm"
+                    android:format24Hour="hh:mm"
+                    android:includeFontPadding="false"
+                    android:textColor="#FFFFFF"
+                    android:textSize="33sp"
+                    android:textStyle="bold" />
+
+                <TextClock
+                    android:id="@+id/clock_sec_12"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="2dp"
@@ -87,7 +125,6 @@
             android:layout_weight="1.18"
             android:orientation="vertical">
 
-            <!-- Hàng tên máy + nút cài đặt + nút refresh -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -141,8 +178,8 @@
                 android:baselineAligned="false"
                 android:orientation="horizontal">
 
-                <!-- Ô PIN -->
                 <LinearLayout
+                    android:id="@+id/card_battery"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_marginEnd="3dp"
@@ -164,6 +201,7 @@
                             android:src="@drawable/ic_battery" />
 
                         <TextView
+                            android:id="@+id/lbl_battery"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_marginStart="2dp"
@@ -222,8 +260,8 @@
                         android:progressDrawable="@drawable/progress_green" />
                 </LinearLayout>
 
-                <!-- Ô NHIỆT ĐỘ -->
                 <LinearLayout
+                    android:id="@+id/card_temp"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="3dp"
@@ -245,6 +283,7 @@
                             android:src="@drawable/ic_thermometer" />
 
                         <TextView
+                            android:id="@+id/lbl_temp"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginStart="2dp"
@@ -298,14 +337,15 @@
 
             <!-- Hàng 2: RAM + Ổ CỨNG -->
             <LinearLayout
+                android:id="@+id/row_ram_storage"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="3dp"
                 android:baselineAligned="false"
                 android:orientation="horizontal">
 
-                <!-- Ô RAM -->
                 <LinearLayout
+                    android:id="@+id/card_ram"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_marginEnd="3dp"
@@ -327,6 +367,7 @@
                             android:src="@drawable/ic_ram" />
 
                         <TextView
+                            android:id="@+id/lbl_ram"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginStart="2dp"
@@ -376,8 +417,8 @@
                         android:progressDrawable="@drawable/progress_purple" />
                 </LinearLayout>
 
-                <!-- Ô Ổ CỨNG -->
                 <LinearLayout
+                    android:id="@+id/card_storage"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="3dp"
@@ -399,6 +440,7 @@
                             android:src="@drawable/ic_storage" />
 
                         <TextView
+                            android:id="@+id/lbl_storage"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginStart="2dp"
@@ -514,8 +556,9 @@
         </LinearLayout>
     </LinearLayout>
 
-    <!-- ==================== HÀNG 3: DÃY LỊCH TUẦN (T2 -> CN) ==================== -->
+    <!-- ==================== HÀNG 3: TAB TUẦN (LỊCH TUẦN HOẶC THỜI TIẾT 7 NGÀY) ==================== -->
     <LinearLayout
+        android:id="@+id/box_week_tab"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="5dp"
@@ -779,6 +822,7 @@
 
     <!-- ĐƯỜNG KẺ NGĂN CÁCH -->
     <ImageView
+        android:id="@+id/iv_divider"
         android:layout_width="match_parent"
         android:layout_height="1dp"
         android:layout_marginTop="4dp"
@@ -786,14 +830,13 @@
         android:background="#26FFFFFF"
         android:contentDescription="divider" />
 
-    <!-- ==================== HÀNG 4: NGĂN XẾP THÔNG BÁO MESSENGER & ZALO ==================== -->
+    <!-- ==================== HÀNG 4: NGĂN XẾP THÔNG BÁO IOS LOCK SCREEN ==================== -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
         android:orientation="vertical">
 
-        <!-- Thanh tiêu đề + Badge Mess/Zalo + Xóa -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -807,9 +850,24 @@
                 android:layout_weight="1"
                 android:ellipsize="end"
                 android:maxLines="1"
-                android:text="NGĂN XẾP TIN NHẮN"
+                android:text="NGĂN XẾP THÔNG BÁO"
                 android:textColor="#CCFFFFFF"
                 android:textSize="9.5sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/btn_expand_toggle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="4dp"
+                android:background="@drawable/bg_badge_clear"
+                android:paddingStart="6dp"
+                android:paddingTop="1.5dp"
+                android:paddingEnd="6dp"
+                android:paddingBottom="1.5dp"
+                android:text="Xếp ngăn"
+                android:textColor="#38BDF8"
+                android:textSize="8.5sp"
                 android:textStyle="bold" />
 
             <TextView
@@ -856,7 +914,6 @@
                 android:textSize="9sp" />
         </LinearLayout>
 
-        <!-- Trạng thái trống / nhắc cấp quyền -->
         <TextView
             android:id="@+id/tv_empty_state"
             android:layout_width="match_parent"
@@ -871,7 +928,6 @@
             android:textSize="10.5sp"
             android:visibility="visible" />
 
-        <!-- Danh sách ngăn xếp tin nhắn cuộn mượt trên màn hình chính -->
         <ListView
             android:id="@+id/lv_messages"
             android:layout_width="match_parent"
@@ -879,7 +935,7 @@
             android:layout_marginTop="3dp"
             android:layout_weight="1"
             android:divider="@android:color/transparent"
-            android:dividerHeight="2dp"
+            android:dividerHeight="1dp"
             android:scrollbars="none"
             android:visibility="gone" />
     </LinearLayout>

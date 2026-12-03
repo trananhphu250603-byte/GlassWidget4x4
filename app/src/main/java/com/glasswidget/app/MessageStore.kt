@@ -21,15 +21,15 @@ data class DisplayMessageItem(
     val appTag: String,
     val packageName: String,
     val sender: String,
-    val previewBody: String,
+    val latestContent: String,
     val messageCount: Int,
     val timestamp: Long
 )
 
 object MessageStore {
-    private const val PREFS_NAME = "glass_widget_msgs_v2"
+    private const val PREFS_NAME = "glass_widget_msgs_v3"
     private const val KEY_MESSAGES = "messages_json"
-    private const val MAX_STORED_MESSAGES = 60
+    private const val MAX_STORED_MESSAGES = 80
 
     private val contentIntents = ConcurrentHashMap<String, PendingIntent>()
 
@@ -41,17 +41,12 @@ object MessageStore {
 
     fun getContentIntent(key: String): PendingIntent? = contentIntents[key]
 
-    /**
-     * Thêm danh sách tin nhắn từ một thông báo mới mà KHÔNG xóa các tin cũ hơn của cùng người gửi.
-     * Tự chống trùng lặp nếu thông báo cập nhật lại cùng nội dung.
-     */
     @Synchronized
     fun addMessages(context: Context, incoming: List<ChatMessage>) {
         if (incoming.isEmpty()) return
         val list = getAll(context).toMutableList()
 
         for (msg in incoming) {
-            // Chống trùng lặp chính xác tin nhắn vừa lưu
             val alreadyExists = list.any { existing ->
                 existing.appTag == msg.appTag &&
                     existing.sender.equals(msg.sender, ignoreCase = true) &&
@@ -72,6 +67,17 @@ object MessageStore {
         contentIntents.remove(key)
         val list = getAll(context).filterNot { it.notificationKey == key }
         saveAll(context, list)
+    }
+
+    @Synchronized
+    fun removeThread(context: Context, appTag: String, sender: String) {
+        val all = getAll(context)
+        all.filter { it.appTag == appTag && it.sender.equals(sender, ignoreCase = true) }
+            .forEach { contentIntents.remove(it.notificationKey) }
+        val remaining = all.filterNot {
+            it.appTag == appTag && it.sender.equals(sender, ignoreCase = true)
+        }
+        saveAll(context, remaining)
     }
 
     @Synchronized
@@ -109,10 +115,17 @@ object MessageStore {
         return result
     }
 
+    fun getMessagesForSender(context: Context, appTag: String, sender: String): List<ChatMessage> {
+        return getAll(context)
+            .filter { it.appTag == appTag && it.sender.equals(sender, ignoreCase = true) }
+            .sortedBy { it.timestamp }
+    }
+
     /**
-     * Trả về danh sách hiển thị cho ListView trên Widget theo chế độ người dùng chọn:
-     * - stackBySender = true: gộp thành từng ngăn xếp theo người gửi, hiện tối đa 3 dòng tin nhắn mới nhất + số đếm.
-     * - stackBySender = false: hiện riêng từng tin nhắn lẻ theo thứ tự mới nhất trước.
+     * Kiểu xếp ngăn giống màn hình khóa iOS:
+     * - Khi bật Xếp ngăn (stackBySender = true): mỗi người gửi là một ngăn xếp 3 tầng gọn gàng,
+     *   hiện tin nhắn mới nhất + nhãn số lượng ("3 thông báo") + gợi ý chạm để xem trước toàn bộ.
+     * - Khi bấm nút "Mở rộng / Xếp ngăn" trên Widget: bung toàn bộ từng tin nhắn lẻ theo thời gian.
      */
     fun getDisplayItems(context: Context): List<DisplayMessageItem> {
         val all = getAll(context)
@@ -127,19 +140,12 @@ object MessageStore {
 
             grouped.values.map { msgs ->
                 val newest = msgs.maxByOrNull { it.timestamp } ?: msgs.first()
-                // Lấy tối đa 3 tin nhắn gần nhất, xếp theo thứ tự thời gian đọc từ trên xuống
-                val top3 = msgs.sortedByDescending { it.timestamp }.take(3).reversed()
-                val body = if (msgs.size == 1) {
-                    newest.content
-                } else {
-                 top3.joinToString("\n") { "• ${it.content}" }
-                }
                 DisplayMessageItem(
                     notificationKey = newest.notificationKey,
                     appTag = newest.appTag,
                     packageName = newest.packageName,
                     sender = newest.sender,
-                    previewBody = body,
+                    latestContent = newest.content,
                     messageCount = msgs.size,
                     timestamp = newest.timestamp
                 )
@@ -151,7 +157,7 @@ object MessageStore {
                     appTag = msg.appTag,
                     packageName = msg.packageName,
                     sender = msg.sender,
-                    previewBody = msg.content,
+                    latestContent = msg.content,
                     messageCount = 1,
                     timestamp = msg.timestamp
                 )

@@ -6,7 +6,6 @@
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
-    <!-- Cho phép mở thẳng Messenger & Zalo trên Android 11+ -->
     <queries>
         <package android:name="com.facebook.orca" />
         <package android:name="com.facebook.mlite" />
@@ -21,7 +20,6 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.GlassWidget">
 
-        <!-- App cài đặt & tùy chỉnh trực tiếp ngoài màn hình chính -->
         <activity
             android:name=".MainActivity"
             android:exported="true"
@@ -35,13 +33,13 @@
             </intent-filter>
         </activity>
 
-        <!-- Activity trung gian trong suốt để mở thẳng khung chat từ ListView Widget -->
+        <!-- Popup xem trước ngăn xếp tin nhắn iOS-style khi bấm vào tin nhắn trên Widget -->
         <activity
-            android:name=".ChatLaunchActivity"
+            android:name=".MessagePreviewActivity"
             android:excludeFromRecents="true"
             android:exported="false"
-            android:noHistory="true"
-            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+            android:launchMode="singleTop"
+            android:theme="@style/Theme.GlassPreviewDialog" />
 
         <!-- Widget 4x4 Kính mờ -->
         <receiver
@@ -58,13 +56,14 @@
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
                 <action android:name="com.glasswidget.app.ACTION_REFRESH" />
                 <action android:name="com.glasswidget.app.ACTION_CLEAR_MESSAGES" />
+                <action android:name="com.glasswidget.app.ACTION_TOGGLE_STACK_EXPAND" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/glass_widget_info" />
         </receiver>
 
-        <!-- Dịch vụ cung cấp danh sách ngăn xếp tin nhắn cuộn được cho Widget -->
+        <!-- Dịch vụ cung cấp danh sách ngăn xếp tin nhắn cho Widget -->
         <service
             android:name=".MessageListWidgetService"
             android:exported="false"

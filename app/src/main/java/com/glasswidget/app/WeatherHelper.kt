@@ -1,12 +1,20 @@
 package com.glasswidget.app
 
 import android.content.Context
+import org.json.JSONArray
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
 import java.util.Calendar
 import java.util.Locale
+
+data class DailyForecast(
+    val dowLabel: String,
+    val maxTemp: Int,
+    val minTemp: Int,
+    val rainPct: Int
+)
 
 data class WeatherData(
     val cityName: String,
@@ -17,6 +25,7 @@ data class WeatherData(
     val todayMax: Int,
     val rainChance: Int,
     val nextDaysSummary: String,
+    val daily7: List<DailyForecast>,
     val updatedAt: Long
 )
 
@@ -27,15 +36,27 @@ data class CitySearchResult(
 )
 
 object WeatherHelper {
-    private const val PREFS_NAME = "glass_widget_weather_cache"
+    private const val PREFS_NAME = "glass_widget_weather_cache_v3"
     private const val KEY_JSON = "weather_json"
-    private const val CACHE_TTL_MS = 25 * 60 * 1000L // 25 phút
 
     fun getCached(context: Context): WeatherData? {
         val raw = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .getString(KEY_JSON, null) ?: return null
         return try {
             val o = JSONObject(raw)
+            val dArr = o.optJSONArray("daily7") ?: JSONArray()
+            val list7 = mutableListOf<DailyForecast>()
+            for (i in 0 until dArr.length()) {
+                val item = dArr.getJSONObject(i)
+                list7.add(
+                    DailyForecast(
+                        dowLabel = item.optString("dow", "T2"),
+                        maxTemp = item.optInt("max", 30),
+                        minTemp = item.optInt("min", 24),
+                        rainPct = item.optInt("rain", 0)
+                    )
+                )
+            }
             WeatherData(
                 cityName = o.optString("cityName", WidgetPrefs.getWeatherCity(context)),
                 currentTemp = o.optInt("currentTemp", 0),
@@ -45,6 +66,7 @@ object WeatherHelper {
                 todayMax = o.optInt("todayMax", 0),
                 rainChance = o.optInt("rainChance", 0),
                 nextDaysSummary = o.optString("nextDaysSummary", ""),
+                daily7 = list7,
                 updatedAt = o.optLong("updatedAt", 0L)
             )
         } catch (_: Exception) {
@@ -54,7 +76,8 @@ object WeatherHelper {
 
     fun isCacheStale(context: Context): Boolean {
         val cached = getCached(context) ?: return true
-        return (System.currentTimeMillis() - cached.updatedAt) > CACHE_TTL_MS
+        val ttlMs = WidgetPrefs.getRefreshMinutes(context) * 60_000L
+        return (System.currentTimeMillis() - cached.updatedAt) > ttlMs
     }
 
     fun fetchAndSaveSync(context: Context): WeatherData? {
@@ -67,7 +90,7 @@ object WeatherHelper {
             "https://api.open-meteo.com/v1/forecast?latitude=%.4f&longitude=%.4f" +
                 "&current=temperature_2m,weather_code" +
                 "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max" +
-                "&timezone=auto&forecast_days=3",
+                "&timezone=auto&forecast_days=7",
             lat, lon
         )
 
@@ -96,15 +119,19 @@ object WeatherHelper {
             val todayRain = rainArr.optInt(0, 0)
 
             val cal = Calendar.getInstance()
+            val list7 = mutableListOf<DailyForecast>()
             val parts = mutableListOf<String>()
-            for (idx in 1..2) {
-                if (idx < maxArr.length()) {
-                    cal.add(Calendar.DAY_OF_MONTH, 1)
-                    val dow = shortDow(cal.get(Calendar.DAY_OF_WEEK))
-                    val dMax = Math.round(maxArr.optDouble(idx, 0.0)).toInt()
-                    val dRain = rainArr.optInt(idx, 0)
+
+            for (idx in 0 until minOf(7, maxArr.length())) {
+                val dow = shortDow(cal.get(Calendar.DAY_OF_WEEK))
+                val dMax = Math.round(maxArr.optDouble(idx, 0.0)).toInt()
+                val dMin = Math.round(minArr.optDouble(idx, 0.0)).toInt()
+                val dRain = rainArr.optInt(idx, 0)
+                list7.add(DailyForecast(dow, dMax, dMin, dRain))
+                if (idx in 1..2) {
                     parts.add("$dow ${dMax}°(${dRain}%)")
                 }
+                cal.add(Calendar.DAY_OF_MONTH, 1)
             }
 
             val data = WeatherData(
@@ -116,6 +143,7 @@ object WeatherHelper {
                 todayMax = todayMax,
                 rainChance = todayRain,
                 nextDaysSummary = parts.joinToString(" • "),
+                daily7 = list7,
                 updatedAt = System.currentTimeMillis()
             )
             saveCache(context, data)
@@ -144,10 +172,11 @@ object WeatherHelper {
             val results = root.optJSONArray("results") ?: return null
             if (results.length() == 0) return null
             val first = results.getJSONObject(0)
-            val name = first.optString("name", trimmed)
-            val lat = first.getDouble("latitude")
-            val lon = first.getDouble("longitude")
-            CitySearchResult(name, lat, lon)
+            CitySearchResult(
+                name = first.optString("name", trimmed),
+                lat = first.getDouble("latitude"),
+                lon = first.getDouble("longitude")
+            )
         } catch (_: Exception) {
             null
         }
@@ -187,6 +216,15 @@ object WeatherHelper {
     }
 
     private fun saveCache(context: Context, data: WeatherData) {
+        val dArr = JSONArray()
+        data.daily7.forEach { d ->
+            dArr.put(JSONObject().apply {
+                put("dow", d.dowLabel)
+                put("max", d.maxTemp)
+                put("min", d.minTemp)
+                put("rain", d.rainPct)
+            })
+        }
         val o = JSONObject().apply {
             put("cityName", data.cityName)
             put("currentTemp", data.currentTemp)
@@ -196,6 +234,7 @@ object WeatherHelper {
             put("todayMax", data.todayMax)
             put("rainChance", data.rainChance)
             put("nextDaysSummary", data.nextDaysSummary)
+            put("daily7", dArr)
             put("updatedAt", data.updatedAt)
         }
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
