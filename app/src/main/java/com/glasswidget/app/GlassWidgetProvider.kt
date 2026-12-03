@@ -14,6 +14,7 @@ import android.os.Looper
 import android.provider.AlarmClock
 import android.provider.CalendarContract
 import android.provider.Settings
+import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
 import java.util.Calendar
@@ -128,6 +129,13 @@ class GlassWidgetProvider : AppWidgetProvider() {
             views.setViewVisibility(R.id.clock_sec_24, if (showSec) View.VISIBLE else View.GONE)
             views.setViewVisibility(R.id.clock_sec_12, if (showSec) View.VISIBLE else View.GONE)
 
+            val clockSp = WidgetPrefs.getClockSize(context).toFloat()
+            val secSp = (clockSp * 0.38f).coerceAtLeast(10f)
+            views.setTextViewTextSize(R.id.clock_hm_24, TypedValue.COMPLEX_UNIT_SP, clockSp)
+            views.setTextViewTextSize(R.id.clock_sec_24, TypedValue.COMPLEX_UNIT_SP, secSp)
+            views.setTextViewTextSize(R.id.clock_hm_12, TypedValue.COMPLEX_UNIT_SP, clockSp)
+            views.setTextViewTextSize(R.id.clock_sec_12, TypedValue.COMPLEX_UNIT_SP, secSp)
+
             views.setTextColor(R.id.clock_hm_24, primaryColor)
             views.setTextColor(R.id.clock_sec_24, secondaryColor)
             views.setTextColor(R.id.clock_hm_12, primaryColor)
@@ -165,6 +173,9 @@ class GlassWidgetProvider : AppWidgetProvider() {
                 R.id.tv_lunar_date,
                 "Âm lịch: ${todayLunar.day} tháng ${todayLunar.month}$leapSuffix"
             )
+            val dateSp = WidgetPrefs.getDateSize(context).toFloat()
+            views.setTextViewTextSize(R.id.tv_solar_date, TypedValue.COMPLEX_UNIT_SP, dateSp)
+            views.setTextViewTextSize(R.id.tv_lunar_date, TypedValue.COMPLEX_UNIT_SP, (dateSp - 1.5f).coerceAtLeast(8f))
             views.setTextColor(R.id.tv_lunar_date, secondaryColor)
 
             // 3. Thông số hệ thống
@@ -182,8 +193,17 @@ class GlassWidgetProvider : AppWidgetProvider() {
             for (valId in intArrayOf(R.id.tv_battery_pct, R.id.tv_temp_val, R.id.tv_ram_pct, R.id.tv_storage_pct)) {
                 views.setTextColor(valId, primaryColor)
             }
+            val statsSp = WidgetPrefs.getStatsSize(context).toFloat()
+            views.setTextViewTextSize(R.id.tv_device_model, TypedValue.COMPLEX_UNIT_SP, (statsSp + 0.5f).coerceAtLeast(8f))
+            for (lblId in intArrayOf(R.id.lbl_battery, R.id.lbl_temp, R.id.lbl_ram, R.id.lbl_storage)) {
+                views.setTextViewTextSize(lblId, TypedValue.COMPLEX_UNIT_SP, (statsSp - 1.5f).coerceAtLeast(6.5f))
+            }
+            for (valId in intArrayOf(R.id.tv_battery_pct, R.id.tv_temp_val, R.id.tv_ram_pct, R.id.tv_storage_pct)) {
+                views.setTextViewTextSize(valId, TypedValue.COMPLEX_UNIT_SP, statsSp)
+            }
             for (subId in intArrayOf(R.id.tv_battery_state, R.id.tv_temp_label, R.id.tv_ram_detail, R.id.tv_storage_free)) {
                 views.setTextColor(subId, mutedColor)
+                views.setTextViewTextSize(subId, TypedValue.COMPLEX_UNIT_SP, (statsSp - 2.3f).coerceAtLeast(6f))
             }
 
             views.setTextViewText(R.id.tv_battery_pct, "${stats.batteryPct}%")
@@ -215,6 +235,10 @@ class GlassWidgetProvider : AppWidgetProvider() {
                 "setBackgroundResource",
                 if (isLight) R.drawable.bg_weather_bar_light else R.drawable.bg_weather_bar
             )
+            val weatherSp = WidgetPrefs.getWeatherSize(context).toFloat()
+            views.setTextViewTextSize(R.id.tv_weather_temp, TypedValue.COMPLEX_UNIT_SP, weatherSp)
+            views.setTextViewTextSize(R.id.tv_weather_desc, TypedValue.COMPLEX_UNIT_SP, (weatherSp - 2.8f).coerceAtLeast(7.5f))
+            views.setTextViewTextSize(R.id.tv_weather_forecast, TypedValue.COMPLEX_UNIT_SP, (weatherSp - 3.8f).coerceAtLeast(7f))
             views.setTextColor(R.id.tv_weather_temp, primaryColor)
             views.setTextColor(R.id.tv_weather_desc, primaryColor)
             views.setTextColor(R.id.tv_weather_forecast, secondaryColor)
@@ -252,6 +276,12 @@ class GlassWidgetProvider : AppWidgetProvider() {
             views.setViewVisibility(R.id.box_week_tab, if (showWeekTab) View.VISIBLE else View.GONE)
 
             if (showWeekTab) {
+                val weekSp = WidgetPrefs.getWeekSize(context).toFloat()
+                for (i in 0 until 7) {
+                    views.setTextViewTextSize(DAY_DOW_IDS[i], TypedValue.COMPLEX_UNIT_SP, (weekSp - 4.5f).coerceAtLeast(7.5f))
+                    views.setTextViewTextSize(DAY_SOLAR_IDS[i], TypedValue.COMPLEX_UNIT_SP, weekSp)
+                    views.setTextViewTextSize(DAY_LUNAR_IDS[i], TypedValue.COMPLEX_UNIT_SP, (weekSp - 5f).coerceAtLeast(7.5f))
+                }
                 val isCalendarMode = WidgetPrefs.isWeekCalendarMode(context)
                 val todayBg = if (isLight) R.drawable.bg_day_today_light else R.drawable.bg_day_today
 
@@ -374,13 +404,26 @@ class GlassWidgetProvider : AppWidgetProvider() {
             val displayItems = MessageStore.getDisplayItemsFrom(context, allMessages)
             val isStacked = WidgetPrefs.isStackBySender(context)
 
+            val pillsSp = WidgetPrefs.getPillsSize(context).toFloat()
+            views.setTextViewTextSize(R.id.btn_expand_toggle, TypedValue.COMPLEX_UNIT_SP, pillsSp)
+            views.setTextViewTextSize(R.id.badge_mess_count, TypedValue.COMPLEX_UNIT_SP, pillsSp)
+            views.setTextViewTextSize(R.id.badge_zalo_count, TypedValue.COMPLEX_UNIT_SP, pillsSp)
+            views.setTextViewTextSize(R.id.btn_clear_msgs, TypedValue.COMPLEX_UNIT_SP, pillsSp)
+
             views.setTextColor(R.id.tv_msg_header, secondaryColor)
             views.setTextViewText(R.id.badge_mess_count, "Mess $messCount")
             views.setTextViewText(R.id.badge_zalo_count, "Zalo $zaloCount")
-            views.setTextViewText(
-                R.id.tv_msg_header,
-                if (isStacked) "NGĂN XẾP" else "TẤT CẢ"
-            )
+            if (pillsSp >= 13f) {
+                views.setViewVisibility(R.id.tv_msg_header, View.GONE)
+            } else {
+                views.setViewVisibility(R.id.tv_msg_header, View.VISIBLE)
+                val headerText = if (pillsSp >= 12f) {
+                    if (isStacked) "NGĂN" else "TIN"
+                } else {
+                    if (isStacked) "NGĂN XẾP" else "TẤT CẢ"
+                }
+                views.setTextViewText(R.id.tv_msg_header, headerText)
+            }
             views.setTextViewText(
                 R.id.btn_expand_toggle,
                 if (isStacked) "Bung tất cả" else "Xếp ngăn"

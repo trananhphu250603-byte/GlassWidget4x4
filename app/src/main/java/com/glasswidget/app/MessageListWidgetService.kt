@@ -3,6 +3,7 @@ package com.glasswidget.app
 import android.content.Context
 import android.content.Intent
 import android.graphics.Color
+import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
 import android.widget.RemoteViewsService
@@ -15,10 +16,17 @@ object MessageItemViewBuilder {
         val views = RemoteViews(context.packageName, R.layout.item_msg_stack)
         val isLight = WidgetPrefs.isLightTheme(context)
         val timeFmt = SimpleDateFormat("HH:mm", Locale.getDefault())
+        val baseSp = WidgetPrefs.getMsgTextSize(context).toFloat()
 
         views.setTextViewText(R.id.item_msg_sender, item.sender)
         views.setTextViewText(R.id.item_msg_content, item.latestContent)
         views.setTextViewText(R.id.item_msg_time, timeFmt.format(Date(item.timestamp)))
+
+        views.setTextViewTextSize(R.id.item_msg_sender, TypedValue.COMPLEX_UNIT_SP, baseSp + 0.5f)
+        views.setTextViewTextSize(R.id.item_msg_content, TypedValue.COMPLEX_UNIT_SP, (baseSp - 0.5f).coerceAtLeast(7.5f))
+        views.setTextViewTextSize(R.id.item_msg_time, TypedValue.COMPLEX_UNIT_SP, (baseSp - 1.5f).coerceAtLeast(7f))
+        views.setTextViewTextSize(R.id.item_msg_count, TypedValue.COMPLEX_UNIT_SP, (baseSp - 1.5f).coerceAtLeast(7.5f))
+        views.setTextViewTextSize(R.id.item_msg_stack_hint, TypedValue.COMPLEX_UNIT_SP, (baseSp - 2.2f).coerceAtLeast(7f))
 
         views.setTextColor(R.id.item_msg_sender, if (isLight) Color.parseColor("#0F172A") else Color.WHITE)
         views.setTextColor(R.id.item_msg_content, if (isLight) Color.parseColor("#334155") else Color.parseColor("#E6FFFFFF"))

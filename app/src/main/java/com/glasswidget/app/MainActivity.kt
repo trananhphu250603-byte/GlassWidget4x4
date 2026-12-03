@@ -11,6 +11,7 @@ import android.graphics.Color
 import android.location.LocationManager
 import android.os.Bundle
 import android.provider.Settings
+import android.util.TypedValue
 import android.view.View
 import android.widget.Button
 import android.widget.EditText
@@ -36,6 +37,11 @@ class MainActivity : AppCompatActivity() {
             "Mặc định (55%)",
             "Kính đậm (70%)",
             "Tối sâu (88%)"
+        )
+        private val CORNER_LABELS = arrayOf(
+            "Vuông nhẹ (14dp)",
+            "Chuẩn (24dp)",
+            "Bo tròn (32dp)"
         )
     }
 
@@ -77,6 +83,25 @@ class MainActivity : AppCompatActivity() {
     private lateinit var etDeviceName: EditText
     private lateinit var etCustomMinutes: EditText
     private lateinit var sbGlassOpacity: SeekBar
+    private lateinit var headerSizesSection: LinearLayout
+    private lateinit var bodySizesSection: LinearLayout
+    private lateinit var tvSizesArrow: TextView
+    private lateinit var tvSizeClockVal: TextView
+    private lateinit var tvSizeDateVal: TextView
+    private lateinit var tvSizePillsVal: TextView
+    private lateinit var tvSizeWeekVal: TextView
+    private lateinit var tvSizeStatsVal: TextView
+    private lateinit var tvSizeWeatherVal: TextView
+    private lateinit var tvSizeMsgVal: TextView
+    private lateinit var tvCornerVal: TextView
+    private lateinit var sbSizeClock: SeekBar
+    private lateinit var sbSizeDate: SeekBar
+    private lateinit var sbSizePills: SeekBar
+    private lateinit var sbSizeWeek: SeekBar
+    private lateinit var sbSizeStats: SeekBar
+    private lateinit var sbSizeWeather: SeekBar
+    private lateinit var sbSizeMsg: SeekBar
+    private lateinit var sbCornerRadius: SeekBar
 
     private lateinit var swShowSeconds: SwitchCompat
     private lateinit var swUse24h: SwitchCompat
@@ -157,6 +182,25 @@ class MainActivity : AppCompatActivity() {
         etDeviceName = findViewById(R.id.et_device_name)
         etCustomMinutes = findViewById(R.id.et_custom_minutes)
         sbGlassOpacity = findViewById(R.id.sb_glass_opacity)
+        headerSizesSection = findViewById(R.id.header_sizes_section)
+        bodySizesSection = findViewById(R.id.body_sizes_section)
+        tvSizesArrow = findViewById(R.id.tv_sizes_arrow)
+        tvSizeClockVal = findViewById(R.id.tv_size_clock_val)
+        tvSizeDateVal = findViewById(R.id.tv_size_date_val)
+        tvSizePillsVal = findViewById(R.id.tv_size_pills_val)
+        tvSizeWeekVal = findViewById(R.id.tv_size_week_val)
+        tvSizeStatsVal = findViewById(R.id.tv_size_stats_val)
+        tvSizeWeatherVal = findViewById(R.id.tv_size_weather_val)
+        tvSizeMsgVal = findViewById(R.id.tv_size_msg_val)
+        tvCornerVal = findViewById(R.id.tv_corner_val)
+        sbSizeClock = findViewById(R.id.sb_size_clock)
+        sbSizeDate = findViewById(R.id.sb_size_date)
+        sbSizePills = findViewById(R.id.sb_size_pills)
+        sbSizeWeek = findViewById(R.id.sb_size_week)
+        sbSizeStats = findViewById(R.id.sb_size_stats)
+        sbSizeWeather = findViewById(R.id.sb_size_weather)
+        sbSizeMsg = findViewById(R.id.sb_size_msg)
+        sbCornerRadius = findViewById(R.id.sb_corner_radius)
 
         swShowSeconds = findViewById(R.id.sw_show_seconds)
         swUse24h = findViewById(R.id.sw_use_24h)
@@ -182,11 +226,66 @@ class MainActivity : AppCompatActivity() {
 
         etDeviceName.setText(WidgetPrefs.getCustomDeviceName(this))
 
+        syncSizeSlidersUi()
         refreshThemeUi()
         refreshLayoutStyleUi()
         refreshIntervalUi()
         refreshWeatherStatusUi()
         refreshLivePreview()
+    }
+
+    private fun syncSizeSlidersUi() {
+        val c = WidgetPrefs.getClockSize(this)
+        sbSizeClock.progress = c - WidgetPrefs.MIN_CLOCK
+        tvSizeClockVal.text = "${c}sp"
+
+        val d = WidgetPrefs.getDateSize(this)
+        sbSizeDate.progress = d - WidgetPrefs.MIN_DATE
+        tvSizeDateVal.text = "${d}sp"
+
+        val p = WidgetPrefs.getPillsSize(this)
+        sbSizePills.progress = p - WidgetPrefs.MIN_PILLS
+        tvSizePillsVal.text = "${p}sp"
+
+        val w = WidgetPrefs.getWeekSize(this)
+        sbSizeWeek.progress = w - WidgetPrefs.MIN_WEEK
+        tvSizeWeekVal.text = "${w}sp"
+
+        val st = WidgetPrefs.getStatsSize(this)
+        sbSizeStats.progress = st - WidgetPrefs.MIN_STATS
+        tvSizeStatsVal.text = "${st}sp"
+
+        val wt = WidgetPrefs.getWeatherSize(this)
+        sbSizeWeather.progress = wt - WidgetPrefs.MIN_WEATHER
+        tvSizeWeatherVal.text = "${wt}sp"
+
+        val m = WidgetPrefs.getMsgTextSize(this)
+        sbSizeMsg.progress = m - WidgetPrefs.MIN_MSG
+        tvSizeMsgVal.text = "${m}sp"
+
+        val corner = WidgetPrefs.getCornerLevel(this)
+        sbCornerRadius.progress = corner
+        tvCornerVal.text = CORNER_LABELS[corner]
+    }
+
+    private fun bindSizeSeekBar(
+        seekBar: SeekBar,
+        minVal: Int,
+        labelView: TextView,
+        onSave: (Int) -> Unit
+    ) {
+        seekBar.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(sb: SeekBar?, progress: Int, fromUser: Boolean) {
+                val actual = minVal + progress
+                labelView.text = "${actual}sp"
+                if (fromUser) {
+                    onSave(actual)
+                    applyAndRefreshAll()
+                }
+            }
+            override fun onStartTrackingTouch(sb: SeekBar?) {}
+            override fun onStopTrackingTouch(sb: SeekBar?) {}
+        })
     }
 
     private fun setupListeners() {
@@ -258,6 +357,55 @@ class MainActivity : AppCompatActivity() {
             WidgetPrefs.setCustomDeviceName(this, etDeviceName.text.toString())
             applyAndRefreshAll()
             Toast.makeText(this, "Đã cập nhật tên hiển thị!", Toast.LENGTH_SHORT).show()
+        }
+
+        // Mở rộng / thu gọn mục KÍCH THƯỚC & GÓC
+        headerSizesSection.setOnClickListener {
+            val isOpen = bodySizesSection.visibility == View.VISIBLE
+            bodySizesSection.visibility = if (isOpen) View.GONE else View.VISIBLE
+            tvSizesArrow.text = if (isOpen) "▼" else "▲"
+        }
+
+        bindSizeSeekBar(sbSizeClock, WidgetPrefs.MIN_CLOCK, tvSizeClockVal) {
+            WidgetPrefs.setClockSize(this, it)
+        }
+        bindSizeSeekBar(sbSizeDate, WidgetPrefs.MIN_DATE, tvSizeDateVal) {
+            WidgetPrefs.setDateSize(this, it)
+        }
+        bindSizeSeekBar(sbSizePills, WidgetPrefs.MIN_PILLS, tvSizePillsVal) {
+            WidgetPrefs.setPillsSize(this, it)
+        }
+        bindSizeSeekBar(sbSizeWeek, WidgetPrefs.MIN_WEEK, tvSizeWeekVal) {
+            WidgetPrefs.setWeekSize(this, it)
+        }
+        bindSizeSeekBar(sbSizeStats, WidgetPrefs.MIN_STATS, tvSizeStatsVal) {
+            WidgetPrefs.setStatsSize(this, it)
+        }
+        bindSizeSeekBar(sbSizeWeather, WidgetPrefs.MIN_WEATHER, tvSizeWeatherVal) {
+            WidgetPrefs.setWeatherSize(this, it)
+        }
+        bindSizeSeekBar(sbSizeMsg, WidgetPrefs.MIN_MSG, tvSizeMsgVal) {
+            WidgetPrefs.setMsgTextSize(this, it)
+        }
+
+        sbCornerRadius.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(sb: SeekBar?, progress: Int, fromUser: Boolean) {
+                val lvl = progress.coerceIn(0, 2)
+                tvCornerVal.text = CORNER_LABELS[lvl]
+                if (fromUser) {
+                    WidgetPrefs.setCornerLevel(this@MainActivity, lvl)
+                    applyAndRefreshAll()
+                }
+            }
+            override fun onStartTrackingTouch(sb: SeekBar?) {}
+            override fun onStopTrackingTouch(sb: SeekBar?) {}
+        })
+
+        findViewById<Button>(R.id.btn_reset_sizes).setOnClickListener {
+            WidgetPrefs.resetSizesToDefault(this)
+            syncSizeSlidersUi()
+            applyAndRefreshAll()
+            Toast.makeText(this, "Đã đặt lại kích thước & bo góc mặc định!", Toast.LENGTH_SHORT).show()
         }
 
         navPermissions.setOnClickListener { switchBottomPage(0) }
@@ -424,6 +572,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun applyAndRefreshAll() {
+        syncSizeSlidersUi()
         refreshThemeUi()
         refreshLayoutStyleUi()
         refreshLivePreview()
@@ -467,6 +616,12 @@ class MainActivity : AppCompatActivity() {
         previewWidgetBox.setBackgroundResource(WidgetPrefs.getWidgetBackgroundRes(this))
         val primary = if (isLight) Color.parseColor("#0F172A") else Color.WHITE
         val secondary = if (isLight) Color.parseColor("#475569") else Color.parseColor("#CCFFFFFF")
+
+        val clockSp = WidgetPrefs.getClockSize(this).toFloat()
+        val dateSp = WidgetPrefs.getDateSize(this).toFloat()
+        previewClock.setTextSize(TypedValue.COMPLEX_UNIT_SP, (clockSp * 0.78f).coerceIn(20f, 38f))
+        previewSec.setTextSize(TypedValue.COMPLEX_UNIT_SP, (clockSp * 0.32f).coerceIn(10f, 16f))
+        previewDateLine.setTextSize(TypedValue.COMPLEX_UNIT_SP, (dateSp * 0.88f).coerceIn(9f, 15f))
 
         previewClock.setTextColor(primary)
         previewSec.setTextColor(secondary)

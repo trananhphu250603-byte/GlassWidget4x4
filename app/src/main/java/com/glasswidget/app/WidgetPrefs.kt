@@ -24,6 +24,47 @@ object WidgetPrefs {
     private const val KEY_WEATHER_LON = "weather_lon"
     private const val KEY_REFRESH_MINUTES = "refresh_minutes"
 
+    // V7: Tùy chỉnh kích cỡ từng thành phần & bo góc Widget
+    private const val KEY_SIZE_CLOCK = "v7_size_clock"
+    private const val KEY_SIZE_DATE = "v7_size_date"
+    private const val KEY_SIZE_STATS = "v7_size_stats"
+    private const val KEY_SIZE_WEATHER = "v7_size_weather"
+    private const val KEY_SIZE_WEEK = "v7_size_week"
+    private const val KEY_SIZE_PILLS = "v7_size_pills"
+    private const val KEY_SIZE_MSG = "v7_size_msg"
+    private const val KEY_CORNER_LEVEL = "v7_corner_level"
+
+    // Giá trị mặc định bản V7 (Đồng hồ & 4 nút thông báo lớn hơn bản V6)
+    const val MIN_CLOCK = 24
+    const val MAX_CLOCK = 52
+    const val DEFAULT_CLOCK = 40
+
+    const val MIN_DATE = 9
+    const val MAX_DATE = 17
+    const val DEFAULT_DATE = 13
+
+    const val MIN_STATS = 7
+    const val MAX_STATS = 13
+    const val DEFAULT_STATS = 9
+
+    const val MIN_WEATHER = 9
+    const val MAX_WEATHER = 16
+    const val DEFAULT_WEATHER = 12
+
+    const val MIN_WEEK = 10
+    const val MAX_WEEK = 19
+    const val DEFAULT_WEEK = 14
+
+    const val MIN_PILLS = 9
+    const val MAX_PILLS = 15
+    const val DEFAULT_PILLS = 12
+
+    const val MIN_MSG = 8
+    const val MAX_MSG = 15
+    const val DEFAULT_MSG = 10
+
+    const val DEFAULT_CORNER_LEVEL = 1 // 0 = 14dp, 1 = 24dp, 2 = 32dp
+
     private const val DEFAULT_CITY = "TP. Hồ Chí Minh"
     private const val DEFAULT_LAT = 10.8231f
     private const val DEFAULT_LON = 106.6297f
@@ -47,15 +88,52 @@ object WidgetPrefs {
         prefs(context).edit().putInt(KEY_OPACITY_LEVEL, level.coerceIn(0, 4)).apply()
     }
 
-    fun getWidgetBackgroundRes(context: Context): Int = when (getThemeStyle(context)) {
-        0 -> R.drawable.bg_theme_light
-        1 -> R.drawable.bg_theme_dark
-        else -> when (getOpacityLevel(context)) {
-            0 -> R.drawable.bg_widget_glass_0
-            1 -> R.drawable.bg_widget_glass_1
-            2 -> R.drawable.bg_widget_glass_2
-            3 -> R.drawable.bg_widget_glass_3
-            else -> R.drawable.bg_widget_glass_4
+    fun getCornerLevel(context: Context): Int =
+        prefs(context).getInt(KEY_CORNER_LEVEL, DEFAULT_CORNER_LEVEL).coerceIn(0, 2)
+
+    fun setCornerLevel(context: Context, level: Int) {
+        prefs(context).edit().putInt(KEY_CORNER_LEVEL, level.coerceIn(0, 2)).apply()
+    }
+
+    fun getWidgetBackgroundRes(context: Context): Int {
+        val corner = getCornerLevel(context)
+        return when (getThemeStyle(context)) {
+            0 -> when (corner) {
+                0 -> R.drawable.bg_theme_light_r0
+                2 -> R.drawable.bg_theme_light_r2
+                else -> R.drawable.bg_theme_light
+            }
+            1 -> when (corner) {
+                0 -> R.drawable.bg_theme_dark_r0
+                2 -> R.drawable.bg_theme_dark_r2
+                else -> R.drawable.bg_theme_dark
+            }
+            else -> {
+                val op = getOpacityLevel(context)
+                when (corner) {
+                    0 -> when (op) {
+                        0 -> R.drawable.bg_widget_glass_0_r0
+                        1 -> R.drawable.bg_widget_glass_1_r0
+                        2 -> R.drawable.bg_widget_glass_2_r0
+                        3 -> R.drawable.bg_widget_glass_3_r0
+                        else -> R.drawable.bg_widget_glass_4_r0
+                    }
+                    2 -> when (op) {
+                        0 -> R.drawable.bg_widget_glass_0_r2
+                        1 -> R.drawable.bg_widget_glass_1_r2
+                        2 -> R.drawable.bg_widget_glass_2_r2
+                        3 -> R.drawable.bg_widget_glass_3_r2
+                        else -> R.drawable.bg_widget_glass_4_r2
+                    }
+                    else -> when (op) {
+                        0 -> R.drawable.bg_widget_glass_0
+                        1 -> R.drawable.bg_widget_glass_1
+                        2 -> R.drawable.bg_widget_glass_2
+                        3 -> R.drawable.bg_widget_glass_3
+                        else -> R.drawable.bg_widget_glass_4
+                    }
+                }
+            }
         }
     }
 
@@ -120,5 +198,68 @@ object WidgetPrefs {
 
     fun setRefreshMinutes(context: Context, mins: Int) {
         prefs(context).edit().putInt(KEY_REFRESH_MINUTES, mins.coerceIn(5, 1440)).apply()
+    }
+
+    // ---- Kích thước các thành phần ----
+    fun getClockSize(context: Context): Int =
+        prefs(context).getInt(KEY_SIZE_CLOCK, DEFAULT_CLOCK).coerceIn(MIN_CLOCK, MAX_CLOCK)
+
+    fun setClockSize(context: Context, sp: Int) {
+        prefs(context).edit().putInt(KEY_SIZE_CLOCK, sp.coerceIn(MIN_CLOCK, MAX_CLOCK)).apply()
+    }
+
+    fun getDateSize(context: Context): Int =
+        prefs(context).getInt(KEY_SIZE_DATE, DEFAULT_DATE).coerceIn(MIN_DATE, MAX_DATE)
+
+    fun setDateSize(context: Context, sp: Int) {
+        prefs(context).edit().putInt(KEY_SIZE_DATE, sp.coerceIn(MIN_DATE, MAX_DATE)).apply()
+    }
+
+    fun getStatsSize(context: Context): Int =
+        prefs(context).getInt(KEY_SIZE_STATS, DEFAULT_STATS).coerceIn(MIN_STATS, MAX_STATS)
+
+    fun setStatsSize(context: Context, sp: Int) {
+        prefs(context).edit().putInt(KEY_SIZE_STATS, sp.coerceIn(MIN_STATS, MAX_STATS)).apply()
+    }
+
+    fun getWeatherSize(context: Context): Int =
+        prefs(context).getInt(KEY_SIZE_WEATHER, DEFAULT_WEATHER).coerceIn(MIN_WEATHER, MAX_WEATHER)
+
+    fun setWeatherSize(context: Context, sp: Int) {
+        prefs(context).edit().putInt(KEY_SIZE_WEATHER, sp.coerceIn(MIN_WEATHER, MAX_WEATHER)).apply()
+    }
+
+    fun getWeekSize(context: Context): Int =
+        prefs(context).getInt(KEY_SIZE_WEEK, DEFAULT_WEEK).coerceIn(MIN_WEEK, MAX_WEEK)
+
+    fun setWeekSize(context: Context, sp: Int) {
+        prefs(context).edit().putInt(KEY_SIZE_WEEK, sp.coerceIn(MIN_WEEK, MAX_WEEK)).apply()
+    }
+
+    fun getPillsSize(context: Context): Int =
+        prefs(context).getInt(KEY_SIZE_PILLS, DEFAULT_PILLS).coerceIn(MIN_PILLS, MAX_PILLS)
+
+    fun setPillsSize(context: Context, sp: Int) {
+        prefs(context).edit().putInt(KEY_SIZE_PILLS, sp.coerceIn(MIN_PILLS, MAX_PILLS)).apply()
+    }
+
+    fun getMsgTextSize(context: Context): Int =
+        prefs(context).getInt(KEY_SIZE_MSG, DEFAULT_MSG).coerceIn(MIN_MSG, MAX_MSG)
+
+    fun setMsgTextSize(context: Context, sp: Int) {
+        prefs(context).edit().putInt(KEY_SIZE_MSG, sp.coerceIn(MIN_MSG, MAX_MSG)).apply()
+    }
+
+    fun resetSizesToDefault(context: Context) {
+        prefs(context).edit()
+            .putInt(KEY_SIZE_CLOCK, DEFAULT_CLOCK)
+            .putInt(KEY_SIZE_DATE, DEFAULT_DATE)
+            .putInt(KEY_SIZE_STATS, DEFAULT_STATS)
+            .putInt(KEY_SIZE_WEATHER, DEFAULT_WEATHER)
+            .putInt(KEY_SIZE_WEEK, DEFAULT_WEEK)
+            .putInt(KEY_SIZE_PILLS, DEFAULT_PILLS)
+            .putInt(KEY_SIZE_MSG, DEFAULT_MSG)
+            .putInt(KEY_CORNER_LEVEL, DEFAULT_CORNER_LEVEL)
+            .apply()
     }
 }

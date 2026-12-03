@@ -22,7 +22,7 @@
             android:id="@+id/box_clock_date"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_weight="1.04"
+            android:layout_weight="1.12"
             android:orientation="vertical"
             android:paddingEnd="5dp">
 
@@ -49,7 +49,7 @@
                         android:format24Hour="HH:mm"
                         android:includeFontPadding="false"
                         android:textColor="#FFFFFF"
-                        android:textSize="34sp"
+                        android:textSize="40sp"
                         android:textStyle="bold" />
 
                     <TextClock
@@ -63,7 +63,7 @@
                         android:format24Hour="ss"
                         android:includeFontPadding="false"
                         android:textColor="#CCFFFFFF"
-                        android:textSize="13sp"
+                        android:textSize="15sp"
                         android:textStyle="bold" />
                 </LinearLayout>
 
@@ -85,7 +85,7 @@
                         android:format24Hour="hh:mm"
                         android:includeFontPadding="false"
                         android:textColor="#FFFFFF"
-                        android:textSize="34sp"
+                        android:textSize="40sp"
                         android:textStyle="bold" />
 
                     <TextClock
@@ -99,7 +99,7 @@
                         android:format24Hour="ss"
                         android:includeFontPadding="false"
                         android:textColor="#CCFFFFFF"
-                        android:textSize="13sp"
+                        android:textSize="15sp"
                         android:textStyle="bold" />
                 </LinearLayout>
             </LinearLayout>
@@ -121,7 +121,7 @@
                     android:maxLines="1"
                     android:text="Thứ Sáu, 4 tháng 12"
                     android:textColor="#FFFFFF"
-                    android:textSize="11.5sp"
+                    android:textSize="13sp"
                     android:textStyle="bold" />
 
                 <TextView
@@ -142,7 +142,7 @@
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_weight="1.16"
+            android:layout_weight="1.08"
             android:orientation="vertical">
 
             <LinearLayout
@@ -938,7 +938,7 @@
                 android:maxLines="1"
                 android:text="NGĂN XẾP"
                 android:textColor="#CCFFFFFF"
-                android:textSize="10sp"
+                android:textSize="9.5sp"
                 android:textStyle="bold" />
 
             <TextView
@@ -948,13 +948,15 @@
                 android:layout_marginEnd="4dp"
                 android:background="@drawable/bg_badge_clear"
                 android:includeFontPadding="false"
+                android:maxLines="1"
                 android:paddingStart="8dp"
-                android:paddingTop="3.5dp"
+                android:paddingTop="4dp"
                 android:paddingEnd="8dp"
-                android:paddingBottom="3.5dp"
+                android:paddingBottom="4dp"
+                android:singleLine="true"
                 android:text="Bung tất cả"
                 android:textColor="#38BDF8"
-                android:textSize="10.5sp"
+                android:textSize="12sp"
                 android:textStyle="bold" />
 
             <TextView
@@ -963,13 +965,15 @@
                 android:layout_height="wrap_content"
                 android:background="@drawable/bg_badge_mess"
                 android:includeFontPadding="false"
+                android:maxLines="1"
                 android:paddingStart="8dp"
-                android:paddingTop="3.5dp"
+                android:paddingTop="4dp"
                 android:paddingEnd="8dp"
-                android:paddingBottom="3.5dp"
+                android:paddingBottom="4dp"
+                android:singleLine="true"
                 android:text="Mess 0"
                 android:textColor="#FFFFFF"
-                android:textSize="10.5sp"
+                android:textSize="12sp"
                 android:textStyle="bold" />
 
             <TextView
@@ -979,13 +983,15 @@
                 android:layout_marginStart="4dp"
                 android:background="@drawable/bg_badge_zalo"
                 android:includeFontPadding="false"
+                android:maxLines="1"
                 android:paddingStart="8dp"
-                android:paddingTop="3.5dp"
+                android:paddingTop="4dp"
                 android:paddingEnd="8dp"
-                android:paddingBottom="3.5dp"
+                android:paddingBottom="4dp"
+                android:singleLine="true"
                 android:text="Zalo 0"
                 android:textColor="#FFFFFF"
-                android:textSize="10.5sp"
+                android:textSize="12sp"
                 android:textStyle="bold" />
 
             <TextView
@@ -995,13 +1001,15 @@
                 android:layout_marginStart="4dp"
                 android:background="@drawable/bg_badge_clear"
                 android:includeFontPadding="false"
+                android:maxLines="1"
                 android:paddingStart="8dp"
-                android:paddingTop="3.5dp"
+                android:paddingTop="4dp"
                 android:paddingEnd="8dp"
-                android:paddingBottom="3.5dp"
+                android:paddingBottom="4dp"
+                android:singleLine="true"
                 android:text="Xóa"
                 android:textColor="#F0FFFFFF"
-                android:textSize="10.5sp"
+                android:textSize="12sp"
                 android:textStyle="bold" />
         </LinearLayout>
 
