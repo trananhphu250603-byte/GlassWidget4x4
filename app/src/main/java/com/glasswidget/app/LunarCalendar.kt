@@ -11,10 +11,6 @@ data class LunarDate(
     val isLeap: Boolean
 )
 
-/**
- * Thuật toán đổi ngày Dương lịch sang Âm lịch Việt Nam (múi giờ UTC+7)
- * theo công thức thiên văn Hồ Ngọc Đức.
- */
 object LunarCalendar {
 
     private fun jdFromDate(dd: Int, mm: Int, yy: Int): Int {
@@ -53,9 +49,8 @@ object LunarCalendar {
         return jd1 + c1 - deltaT
     }
 
-    private fun getNewMoonDay(k: Int, timeZone: Double): Int {
-        return floor(newMoon(k) + 0.5 + timeZone / 24.0).toInt()
-    }
+    private fun getNewMoonDay(k: Int, timeZone: Double): Int =
+        floor(newMoon(k) + 0.5 + timeZone / 24.0).toInt()
 
     private fun sunLongitude(jdn: Double): Double {
         val t = (jdn - 2451545.0) / 36525.0
@@ -71,9 +66,8 @@ object LunarCalendar {
         return l
     }
 
-    private fun getSunLongitude(dayNumber: Int, timeZone: Double): Int {
-        return floor(sunLongitude(dayNumber - 0.5 - timeZone / 24.0) / PI * 6).toInt()
-    }
+    private fun getSunLongitude(dayNumber: Int, timeZone: Double): Int =
+        floor(sunLongitude(dayNumber - 0.5 - timeZone / 24.0) / PI * 6).toInt()
 
     private fun getLunarMonth11(yy: Int, timeZone: Double): Int {
         val off = jdFromDate(31, 12, yy) - 2415021

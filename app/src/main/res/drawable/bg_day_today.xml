@@ -5,7 +5,7 @@
         android:angle="270"
         android:startColor="#66FFFFFF"
         android:endColor="#38FFFFFF" />
-    <corners android:radius="18dp" />
+    <corners android:radius="16dp" />
     <stroke
         android:width="0.8dp"
         android:color="#55FFFFFF" />

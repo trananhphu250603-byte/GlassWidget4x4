@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <!-- Cho phép mở thẳng Messenger & Zalo trên Android 11+ -->
@@ -18,14 +21,27 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.GlassWidget">
 
+        <!-- App cài đặt & tùy chỉnh trực tiếp ngoài màn hình chính -->
         <activity
             android:name=".MainActivity"
-            android:exported="true">
+            android:exported="true"
+            android:launchMode="singleTop">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
         </activity>
+
+        <!-- Activity trung gian trong suốt để mở thẳng khung chat từ ListView Widget -->
+        <activity
+            android:name=".ChatLaunchActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:noHistory="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
 
         <!-- Widget 4x4 Kính mờ -->
         <receiver
@@ -47,6 +63,12 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/glass_widget_info" />
         </receiver>
+
+        <!-- Dịch vụ cung cấp danh sách ngăn xếp tin nhắn cuộn được cho Widget -->
+        <service
+            android:name=".MessageListWidgetService"
+            android:exported="false"
+            android:permission="android.permission.BIND_REMOTEVIEWS" />
 
         <!-- Dịch vụ đọc thông báo Messenger & Zalo -->
         <service

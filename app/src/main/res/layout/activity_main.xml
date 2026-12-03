@@ -9,38 +9,38 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="20dp">
+        android:padding="18dp">
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:text="Glass Widget 4x4"
+            android:layout_marginTop="8dp"
+            android:text="Glass Widget 4x4 v2"
             android:textColor="#FFFFFF"
-            android:textSize="26sp"
+            android:textSize="24sp"
             android:textStyle="bold" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:text="Đồng hồ giây • Lịch âm • Pin/Nhiệt/RAM/Ổ cứng • Mess &amp; Zalo"
+            android:text="Chỉnh trực tiếp thời tiết, độ mờ kính &amp; ngăn xếp tin nhắn Mess/Zalo"
             android:textColor="#A6FFFFFF"
-            android:textSize="13sp" />
+            android:textSize="12.5sp" />
 
-        <!-- Thẻ trạng thái quyền -->
+        <!-- KHỐI 1: QUYỀN THÔNG BÁO -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            android:background="@drawable/bg_widget_glass"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/bg_widget_glass_2"
             android:orientation="vertical"
-            android:padding="16dp">
+            android:padding="14dp">
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="TRẠNG THÁI QUYỀN ĐỌC THÔNG BÁO"
+                android:text="1. QUYỀN ĐỌC THÔNG BÁO MESS &amp; ZALO"
                 android:textColor="#80FFFFFF"
                 android:textSize="11sp"
                 android:textStyle="bold" />
@@ -49,81 +49,299 @@
                 android:id="@+id/tv_permission_status"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:text="Chưa cấp quyền"
+                android:layout_marginTop="5dp"
+                android:text="Chưa bật quyền"
                 android:textColor="#FB923C"
-                android:textSize="16sp"
+                android:textSize="14.5sp"
                 android:textStyle="bold" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:text="Bật quyền Truy cập thông báo cho Glass Widget 4x4 để tự động hiển thị tin nhắn mới từ Messenger và Zalo lên màn hình chính."
-                android:textColor="#B8FFFFFF"
-                android:textSize="12.5sp" />
 
             <Button
                 android:id="@+id/btn_grant_permission"
                 android:layout_width="match_parent"
-                android:layout_height="48dp"
-                android:layout_marginTop="14dp"
+                android:layout_height="44dp"
+                android:layout_marginTop="10dp"
                 android:background="@drawable/bg_btn_primary"
-                android:text="1. Bật quyền đọc thông báo Mess &amp; Zalo"
+                android:text="Mở cài đặt quyền đọc thông báo"
                 android:textAllCaps="false"
                 android:textColor="#FFFFFF"
-                android:textSize="14sp"
+                android:textSize="13.5sp"
                 android:textStyle="bold" />
         </LinearLayout>
 
-        <!-- Nút thêm Widget -->
+        <!-- KHỐI 2: CÀI ĐẶT THỜI TIẾT -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_widget_glass_2"
+            android:orientation="vertical"
+            android:padding="14dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="2. DỰ BÁO THỜI TIẾT"
+                android:textColor="#80FFFFFF"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tv_weather_status"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="5dp"
+                android:text="Đang dùng: TP. Hồ Chí Minh"
+                android:textColor="#38BDF8"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:orientation="horizontal">
+
+                <EditText
+                    android:id="@+id/et_city_name"
+                    android:layout_width="0dp"
+                    android:layout_height="42dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_input_dark"
+                    android:hint="Nhập tên tỉnh/thành (VD: Ha Noi)"
+                    android:imeOptions="actionSearch"
+                    android:inputType="text"
+                    android:paddingStart="12dp"
+                    android:paddingEnd="12dp"
+                    android:textColor="#FFFFFF"
+                    android:textColorHint="#66FFFFFF"
+                    android:textSize="13sp" />
+
+                <Button
+                    android:id="@+id/btn_search_city"
+                    android:layout_width="wrap_content"
+                    android:layout_height="42dp"
+                    android:layout_marginStart="8dp"
+                    android:background="@drawable/bg_btn_primary"
+                    android:paddingStart="14dp"
+                    android:paddingEnd="14dp"
+                    android:text="Tìm"
+                    android:textAllCaps="false"
+                    android:textColor="#FFFFFF"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/btn_use_gps"
+                    android:layout_width="0dp"
+                    android:layout_height="40dp"
+                    android:layout_marginEnd="4dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_btn_secondary"
+                    android:text="Lấy vị trí GPS"
+                    android:textAllCaps="false"
+                    android:textColor="#FFFFFF"
+                    android:textSize="12.5sp" />
+
+                <Button
+                    android:id="@+id/btn_refresh_weather"
+                    android:layout_width="0dp"
+                    android:layout_height="40dp"
+                    android:layout_marginStart="4dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_btn_secondary"
+                    android:text="Cập nhật ngay"
+                    android:textAllCaps="false"
+                    android:textColor="#4ADE80"
+                    android:textSize="12.5sp" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- KHỐI 3: TÙY CHỈNH GIAO DIỆN & NGĂN XẾP TIN NHẮN -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_widget_glass_2"
+            android:orientation="vertical"
+            android:padding="14dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="3. TÙY CHỈNH WIDGET TRỰC TIẾP"
+                android:textColor="#80FFFFFF"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+
+            <!-- Độ mờ nền kính -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Độ đậm nền kính mờ"
+                    android:textColor="#FFFFFF"
+                    android:textSize="13sp" />
+
+                <TextView
+                    android:id="@+id/tv_opacity_label"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Mặc định (55%)"
+                    android:textColor="#38BDF8"
+                    android:textSize="12.5sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <SeekBar
+                android:id="@+id/sb_glass_opacity"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:max="4"
+                android:progress="2" />
+
+            <!-- Chế độ ngăn xếp tin nhắn -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Gộp ngăn xếp theo người gửi"
+                        android:textColor="#FFFFFF"
+                        android:textSize="13sp" />
+
+                    <TextView
+                        android:id="@+id/tv_stack_mode_desc"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Bật: gộp nhiều tin cùng 1 người thành 1 thẻ có số đếm + hiện 3 dòng. Tắt: hiện từng tin lẻ cuộn xuống."
+                        android:textColor="#99FFFFFF"
+                        android:textSize="11sp" />
+                </LinearLayout>
+
+                <androidx.appcompat.widget.SwitchCompat
+                    android:id="@+id/sw_stack_mode"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:checked="true" />
+            </LinearLayout>
+
+            <!-- Tên thiết bị tùy chỉnh -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="Tên hiển thị góc trên phải (để trống = tên máy)"
+                android:textColor="#D9FFFFFF"
+                android:textSize="12sp" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:orientation="horizontal">
+
+                <EditText
+                    android:id="@+id/et_device_name"
+                    android:layout_width="0dp"
+                    android:layout_height="40dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_input_dark"
+                    android:hint="VD: HONOR MAGIC 8 PRO"
+                    android:inputType="text"
+                    android:paddingStart="12dp"
+                    android:paddingEnd="12dp"
+                    android:textColor="#FFFFFF"
+                    android:textColorHint="#66FFFFFF"
+                    android:textSize="12.5sp" />
+
+                <Button
+                    android:id="@+id/btn_save_device_name"
+                    android:layout_width="wrap_content"
+                    android:layout_height="40dp"
+                    android:layout_marginStart="8dp"
+                    android:background="@drawable/bg_btn_secondary"
+                    android:paddingStart="14dp"
+                    android:paddingEnd="14dp"
+                    android:text="Lưu"
+                    android:textAllCaps="false"
+                    android:textColor="#FFFFFF"
+                    android:textSize="12.5sp" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- CÁC NÚT TIỆN ÍCH NHANH -->
         <Button
             android:id="@+id/btn_pin_widget"
             android:layout_width="match_parent"
-            android:layout_height="50dp"
+            android:layout_height="46dp"
             android:layout_marginTop="14dp"
-            android:background="@drawable/bg_btn_secondary"
-            android:text="2. Thêm Widget 4x4 ra màn hình chính"
+            android:background="@drawable/bg_btn_primary"
+            android:text="Thêm Widget 4x4 ra màn hình chính"
             android:textAllCaps="false"
             android:textColor="#FFFFFF"
-            android:textSize="14sp"
+            android:textSize="13.5sp"
             android:textStyle="bold" />
 
-        <!-- Nút test tin nhắn -->
         <Button
             android:id="@+id/btn_test_message"
             android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:layout_marginTop="10dp"
+            android:layout_height="44dp"
+            android:layout_marginTop="8dp"
             android:background="@drawable/bg_btn_secondary"
-            android:text="3. Thử gửi tin nhắn mẫu lên Widget"
+            android:text="Thử gửi ngăn xếp nhiều tin nhắn mẫu lên Widget"
             android:textAllCaps="false"
             android:textColor="#38BDF8"
-            android:textSize="14sp"
+            android:textSize="13sp"
             android:textStyle="bold" />
 
-        <!-- Nút tối ưu pin -->
         <Button
             android:id="@+id/btn_battery_settings"
             android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:layout_marginTop="10dp"
+            android:layout_height="44dp"
+            android:layout_marginTop="8dp"
             android:background="@drawable/bg_btn_secondary"
-            android:text="4. Tắt tiết kiệm pin (giữ widget chạy ổn định)"
+            android:text="Tắt tiết kiệm pin (giữ widget chạy ổn định)"
             android:textAllCaps="false"
             android:textColor="#D9FFFFFF"
-            android:textSize="13.5sp" />
+            android:textSize="13sp" />
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
+            android:layout_marginTop="14dp"
+            android:layout_marginBottom="12dp"
             android:lineSpacingExtra="4dp"
-            android:text="Mẹo sử dụng:
-• Chạm vào nút xoay tròn góc trên phải của Widget để cập nhật ngay Pin, Nhiệt độ, RAM và Ổ cứng.
-• Chạm vào từng tin nhắn trên Widget để mở thẳng Messenger hoặc Zalo.
-• Khi bạn đã đọc hoặc vuốt thông báo trên thanh trạng thái, tin nhắn sẽ tự biến mất khỏi Widget."
+            android:text="Mẹo:
+• Chạm vào biểu tượng bánh răng ⚙ trên Widget bất cứ lúc nào để mở nhanh trang chỉnh sửa này.
+• Vuốt lên/xuống trực tiếp trong khung tin nhắn trên Widget để cuộn xem toàn bộ ngăn xếp tin nhắn."
             android:textColor="#99FFFFFF"
-            android:textSize="12.5sp" />
+            android:textSize="12sp" />
     </LinearLayout>
 </ScrollView>

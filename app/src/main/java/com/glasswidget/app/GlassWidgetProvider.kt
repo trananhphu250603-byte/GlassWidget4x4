@@ -6,11 +6,11 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
+import android.os.Build
 import android.view.View
 import android.widget.RemoteViews
-import java.text.SimpleDateFormat
 import java.util.Calendar
-import java.util.Date
 import java.util.Locale
 
 class GlassWidgetProvider : AppWidgetProvider() {
@@ -32,22 +32,6 @@ class GlassWidgetProvider : AppWidgetProvider() {
             R.id.day_lunar_4, R.id.day_lunar_5, R.id.day_lunar_6
         )
 
-        private val MSG_ROW_IDS = intArrayOf(
-            R.id.msg_row_0, R.id.msg_row_1, R.id.msg_row_2, R.id.msg_row_3
-        )
-        private val MSG_BADGE_IDS = intArrayOf(
-            R.id.msg_badge_0, R.id.msg_badge_1, R.id.msg_badge_2, R.id.msg_badge_3
-        )
-        private val MSG_SENDER_IDS = intArrayOf(
-            R.id.msg_sender_0, R.id.msg_sender_1, R.id.msg_sender_2, R.id.msg_sender_3
-        )
-        private val MSG_TIME_IDS = intArrayOf(
-            R.id.msg_time_0, R.id.msg_time_1, R.id.msg_time_2, R.id.msg_time_3
-        )
-        private val MSG_CONTENT_IDS = intArrayOf(
-            R.id.msg_content_0, R.id.msg_content_1, R.id.msg_content_2, R.id.msg_content_3
-        )
-
         fun updateAllWidgets(context: Context) {
             val manager = AppWidgetManager.getInstance(context)
             val ids = manager.getAppWidgetIds(
@@ -57,6 +41,7 @@ class GlassWidgetProvider : AppWidgetProvider() {
             for (appWidgetId in ids) {
                 updateSingleWidget(context, manager, appWidgetId)
             }
+            manager.notifyAppWidgetViewDataChanged(ids, R.id.lv_messages)
         }
 
         private fun updateSingleWidget(
@@ -65,6 +50,13 @@ class GlassWidgetProvider : AppWidgetProvider() {
             appWidgetId: Int
         ) {
             val views = RemoteViews(context.packageName, R.layout.widget_glass_4x4)
+
+            // Áp dụng mức độ trong suốt nền kính từ cài đặt
+            views.setInt(
+                R.id.widget_root,
+                "setBackgroundResource",
+                WidgetPrefs.getGlassDrawableRes(context)
+            )
 
             // 1. Ngày dương + Ngày âm hôm nay
             val now = Calendar.getInstance()
@@ -120,7 +112,7 @@ class GlassWidgetProvider : AppWidgetProvider() {
                 views.setInt(DAY_COL_IDS[i], "setBackgroundResource", bgRes)
             }
 
-            // 3. Thông số hệ thống (Pin, Nhiệt độ, RAM, Ổ cứng)
+            // 3. Thông số hệ thống
             val stats = SystemInfoHelper.collect(context)
             views.setTextViewText(R.id.tv_device_model, stats.deviceModel)
 
@@ -144,7 +136,42 @@ class GlassWidgetProvider : AppWidgetProvider() {
             views.setTextViewText(R.id.tv_storage_free, stats.storageFreeText)
             views.setProgressBar(R.id.pb_storage, 100, stats.storageUsedPct, false)
 
-            // 4. Sự kiện nút Làm mới & nút Xóa tin nhắn
+            // 4. Dự báo thời tiết
+            val weather = WeatherHelper.getCached(context)
+            if (weather != null) {
+                views.setImageViewResource(
+                    R.id.iv_weather_icon,
+                    WeatherHelper.iconResForCode(weather.weatherCode)
+                )
+                views.setTextViewText(R.id.tv_weather_temp, "${weather.currentTemp}°C")
+                views.setTextViewText(
+                    R.id.tv_weather_desc,
+                    "${weather.conditionText} • ${weather.cityName}"
+                )
+                val nextPart = if (weather.nextDaysSummary.isNotEmpty()) " • ${weather.nextDaysSummary}" else ""
+                views.setTextViewText(
+                    R.id.tv_weather_forecast,
+                    "${weather.todayMin}°/${weather.todayMax}° • Mưa ${weather.rainChance}%$nextPart"
+                )
+            } else {
+                views.setImageViewResource(R.id.iv_weather_icon, R.drawable.ic_weather_partly)
+                views.setTextViewText(R.id.tv_weather_temp, "--°C")
+                views.setTextViewText(
+                    R.id.tv_weather_desc,
+                    "${WidgetPrefs.getWeatherCity(context)} • Đang tải thời tiết..."
+                )
+                views.setTextViewText(
+                    R.id.tv_weather_forecast,
+                    "Chạm vào đây để cài thành phố hoặc bấm làm mới"
+                )
+            }
+
+            // 5. Các nút thao tác trực tiếp trên Widget
+            val openSettingsIntent = createOpenMainPendingIntent(context, 300)
+            views.setOnClickPendingIntent(R.id.btn_settings, openSettingsIntent)
+            views.setOnClickPendingIntent(R.id.box_clock_date, openSettingsIntent)
+            views.setOnClickPendingIntent(R.id.box_weather, openSettingsIntent)
+
             views.setOnClickPendingIntent(
                 R.id.btn_refresh,
                 createBroadcastPendingIntent(context, ACTION_REFRESH, 101)
@@ -153,8 +180,6 @@ class GlassWidgetProvider : AppWidgetProvider() {
                 R.id.btn_clear_msgs,
                 createBroadcastPendingIntent(context, ACTION_CLEAR_MESSAGES, 102)
             )
-
-            // Chạm vào badge Mess / Zalo để mở app tương ứng
             views.setOnClickPendingIntent(
                 R.id.badge_mess_count,
                 createOpenAppPendingIntent(context, ChatNotificationService.PKG_MESSENGER, 201)
@@ -164,18 +189,46 @@ class GlassWidgetProvider : AppWidgetProvider() {
                 createOpenAppPendingIntent(context, ChatNotificationService.PKG_ZALO, 202)
             )
 
-            // 5. Tin nhắn Messenger & Zalo
+            // 6. Ngăn xếp tin nhắn Messenger & Zalo (ListView cuộn được)
             val hasPermission = ChatNotificationService.isPermissionGranted(context)
-            val messages = MessageStore.getAll(context)
-            val messCount = messages.count { it.appTag == "MESS" }
-            val zaloCount = messages.count { it.appTag == "ZALO" }
+            val allMessages = MessageStore.getAll(context)
+            val messCount = allMessages.count { it.appTag == "MESS" }
+            val zaloCount = allMessages.count { it.appTag == "ZALO" }
 
             views.setTextViewText(R.id.badge_mess_count, "Mess $messCount")
             views.setTextViewText(R.id.badge_zalo_count, "Zalo $zaloCount")
+            views.setTextViewText(
+                R.id.tv_msg_header,
+                if (WidgetPrefs.isStackBySender(context)) "NGĂN XẾP TIN NHẮN" else "TIN NHẮN MỚI"
+            )
 
-            if (!hasPermission && messages.isEmpty()) {
+            // Gắn RemoteViewsService cho ListView
+            val serviceIntent = Intent(context, MessageListWidgetService::class.java).apply {
+                putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
+                data = Uri.parse(toUri(Intent.URI_INTENT_SCHEME))
+            }
+            @Suppress("DEPRECATION")
+            views.setRemoteAdapter(R.id.lv_messages, serviceIntent)
+            views.setEmptyView(R.id.lv_messages, R.id.tv_empty_state)
+
+            // Template mở đoạn chat khi chạm vào bất kỳ ngăn xếp nào trong ListView
+            val launchIntent = Intent(context, ChatLaunchActivity::class.java)
+            val mutableFlag = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                PendingIntent.FLAG_MUTABLE
+            } else {
+                0
+            }
+            val itemTemplate = PendingIntent.getActivity(
+                context,
+                500 + appWidgetId,
+                launchIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT or mutableFlag
+            )
+            views.setPendingIntentTemplate(R.id.lv_messages, itemTemplate)
+
+            if (!hasPermission && allMessages.isEmpty()) {
                 views.setViewVisibility(R.id.tv_empty_state, View.VISIBLE)
-                views.setViewVisibility(R.id.msg_list_container, View.GONE)
+                views.setViewVisibility(R.id.lv_messages, View.GONE)
                 views.setTextViewText(
                     R.id.tv_empty_state,
                     "Chạm vào đây để bật quyền đọc thông báo Messenger & Zalo"
@@ -184,9 +237,9 @@ class GlassWidgetProvider : AppWidgetProvider() {
                     R.id.tv_empty_state,
                     createOpenMainPendingIntent(context, 301)
                 )
-            } else if (messages.isEmpty()) {
+            } else if (allMessages.isEmpty()) {
                 views.setViewVisibility(R.id.tv_empty_state, View.VISIBLE)
-                views.setViewVisibility(R.id.msg_list_container, View.GONE)
+                views.setViewVisibility(R.id.lv_messages, View.GONE)
                 views.setTextViewText(
                     R.id.tv_empty_state,
                     "Chưa có tin nhắn mới từ Messenger & Zalo"
@@ -197,32 +250,7 @@ class GlassWidgetProvider : AppWidgetProvider() {
                 )
             } else {
                 views.setViewVisibility(R.id.tv_empty_state, View.GONE)
-                views.setViewVisibility(R.id.msg_list_container, View.VISIBLE)
-                val timeFmt = SimpleDateFormat("HH:mm", Locale.getDefault())
-
-                for (i in 0 until 4) {
-                    if (i < messages.size) {
-                        val msg = messages[i]
-                        views.setViewVisibility(MSG_ROW_IDS[i], View.VISIBLE)
-                        views.setTextViewText(MSG_SENDER_IDS[i], msg.sender)
-                        views.setTextViewText(MSG_CONTENT_IDS[i], msg.content)
-                        views.setTextViewText(MSG_TIME_IDS[i], timeFmt.format(Date(msg.timestamp)))
-
-                        if (msg.appTag == "ZALO") {
-                            views.setTextViewText(MSG_BADGE_IDS[i], "Z")
-                            views.setInt(MSG_BADGE_IDS[i], "setBackgroundResource", R.drawable.bg_icon_zalo)
-                        } else {
-                            views.setTextViewText(MSG_BADGE_IDS[i], "M")
-                            views.setInt(MSG_BADGE_IDS[i], "setBackgroundResource", R.drawable.bg_icon_mess)
-                        }
-
-                        val directIntent = MessageStore.getContentIntent(msg.key)
-                            ?: createOpenAppPendingIntent(context, msg.packageName, 400 + i)
-                        views.setOnClickPendingIntent(MSG_ROW_IDS[i], directIntent)
-                    } else {
-                        views.setViewVisibility(MSG_ROW_IDS[i], View.GONE)
-                    }
-                }
+                views.setViewVisibility(R.id.lv_messages, View.VISIBLE)
             }
 
             manager.updateAppWidget(appWidgetId, views)
@@ -281,12 +309,40 @@ class GlassWidgetProvider : AppWidgetProvider() {
         for (appWidgetId in appWidgetIds) {
             updateSingleWidget(context, appWidgetManager, appWidgetId)
         }
+        appWidgetManager.notifyAppWidgetViewDataChanged(appWidgetIds, R.id.lv_messages)
+
+        // Tự cập nhật thời tiết nền nếu cache quá 25 phút
+        if (WeatherHelper.isCacheStale(context)) {
+            val pendingResult = goAsync()
+            val appCtx = context.applicationContext
+            Thread {
+                try {
+                    if (WeatherHelper.fetchAndSaveSync(appCtx) != null) {
+                        updateAllWidgets(appCtx)
+                    }
+                } finally {
+                    pendingResult.finish()
+                }
+            }.start()
+        }
     }
 
     override fun onReceive(context: Context, intent: Intent) {
         super.onReceive(context, intent)
         when (intent.action) {
-            ACTION_REFRESH,
+            ACTION_REFRESH -> {
+                updateAllWidgets(context)
+                val pendingResult = goAsync()
+                val appCtx = context.applicationContext
+                Thread {
+                    try {
+                        WeatherHelper.fetchAndSaveSync(appCtx)
+                        updateAllWidgets(appCtx)
+                    } finally {
+                        pendingResult.finish()
+                    }
+                }.start()
+            }
             Intent.ACTION_DATE_CHANGED,
             Intent.ACTION_TIME_CHANGED,
             Intent.ACTION_TIMEZONE_CHANGED,

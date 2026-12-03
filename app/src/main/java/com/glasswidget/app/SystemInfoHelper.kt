@@ -27,7 +27,6 @@ data class SystemStats(
 object SystemInfoHelper {
 
     fun collect(context: Context): SystemStats {
-        // 1. Pin & Nhiệt độ
         val batteryIntent = context.registerReceiver(
             null,
             IntentFilter(Intent.ACTION_BATTERY_CHANGED)
@@ -52,10 +51,8 @@ object SystemInfoHelper {
             tempC <= 39.5f -> "Ấm"
             else -> "Nóng"
         }
-        // Quy đổi nhiệt độ 20°C -> 55°C sang thanh tiến trình 0..100
         val tempProgress = (((tempC - 20f) / 35f) * 100f).toInt().coerceIn(5, 100)
 
-        // 2. RAM
         val am = context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
         val memInfo = ActivityManager.MemoryInfo()
         am.getMemoryInfo(memInfo)
@@ -67,7 +64,6 @@ object SystemInfoHelper {
         val roundedTotalRam = kotlin.math.ceil(totalRamGb).toInt()
         val ramDetail = String.format(Locale.US, "%.1f/%dG", usedRamGb, roundedTotalRam)
 
-        // 3. Bộ nhớ trong (Ổ cứng)
         val statFs = StatFs(Environment.getDataDirectory().path)
         val totalBytes = statFs.totalBytes
         val availBytes = statFs.availableBytes
@@ -82,8 +78,15 @@ object SystemInfoHelper {
             String.format(Locale.US, "%.1fG trống", freeGb)
         }
 
+        val customName = WidgetPrefs.getCustomDeviceName(context)
+        val displayModel = if (customName.isNotEmpty()) {
+            customName
+        } else {
+            Build.MODEL.uppercase(Locale.getDefault())
+        }
+
         return SystemStats(
-            deviceModel = Build.MODEL.uppercase(Locale.getDefault()),
+            deviceModel = displayModel,
             batteryPct = batteryPct,
             isCharging = isCharging,
             batteryStateText = batteryStateText,

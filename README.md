@@ -1,18 +1,6 @@
-# Glass Widget 4x4 (Android)
+# Glass Widget 4x4 v2 (Android)
 
-App Widget 4x4 phong cách kính mờ gồm:
-- Đồng hồ giờ:phút:giây chạy thời gian thực (`TextClock`)
-- Lịch dương + Lịch âm Việt Nam chính xác + dãy lịch 7 ngày trong tuần (T2–CN)
-- Tên máy, nút làm mới nhanh, 4 thẻ thông số: **Pin**, **Nhiệt độ**, **RAM**, **Ổ cứng**
-- Khung hiển thị tin nhắn mới nhất từ **Messenger** và **Zalo** (chạm mở thẳng app/cuộc trò chuyện, tự xóa khi bạn đã đọc)
-
-## Cách 1: Xuất file APK miễn phí trên GitHub (Không cần máy tính)
-1. Tạo 1 repository mới trên [github.com](https://github.com) (đặt Public hoặc Private đều được).
-2. Giải nén file zip này và upload toàn bộ các thư mục/file lên repository đó (giữ nguyên thư mục `.github/workflows/build-apk.yml`).
-3. Vào tab **Actions** -> chọn workflow **Build GlassWidget 4x4 APK** -> bấm **Run workflow** (hoặc chờ nó tự chạy).
-4. Sau khoảng 2 phút khi hiện tích xanh, bấm vào bản chạy đó -> kéo xuống mục **Artifacts** -> tải **GlassWidget4x4-APK** về giải nén lấy `app-debug.apk` và cài lên điện thoại.
-
-## Cách 2: Mở bằng Android Studio (Trên máy tính)
-1. Giải nén file zip này.
-2. Mở **Android Studio** -> **Open** -> chọn thư mục `GlassWidget4x4`.
-3. Chờ Gradle tải xong -> cắm điện thoại Android (đã bật Gỡ lỗi USB) -> bấm **Run (▶)** hoặc chọn menu **Build -> Build Bundle(s) / APK(s) -> Build APK(s)**.
+Bản nâng cấp v2 của Widget 4x4 kính mờ:
+- **Nút bánh răng ⚙ ngay trên Widget** + hỗ trợ chỉnh sửa trực tiếp (độ đậm kính mờ 5 mức, tên máy, chế độ tin nhắn, thành phố thời tiết)
+- **Ngăn xếp tin nhắn Messenger & Zalo cuộn mượt (`ListView`)**: giữ toàn bộ nhiều tin nhắn từ cùng 1 người gửi, gom thành thẻ ngăn xếp có số đếm (`3 tin`) và hiện nhiều dòng xem trước (hoặc đổi sang xem từng tin lẻ trong Cài đặt)
+- **Dự báo thời tiết miễn phí (Open-Meteo)**: nhiệt độ hiện tại, biểu tượng thời tiết, min/max, % mưa hôm nay + 2 ngày tới, hỗ trợ tìm tên tỉnh/thành phố hoặc lấy vị trí GPS.

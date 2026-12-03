@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Glass Widget 4x4</string>
-    <string name="widget_name">Kính Mờ 4x4 (Lịch + Hệ thống + Mess/Zalo)</string>
-    <string name="widget_desc">Widget 4x4 kính mờ hiển thị đồng hồ nhảy giây, lịch âm dương, pin, nhiệt độ, RAM, ổ cứng và thông báo Messenger/Zalo.</string>
+    <string name="widget_name">Kính Mờ 4x4 (Lịch + Thời tiết + Mess/Zalo)</string>
+    <string name="widget_desc">Widget 4x4 kính mờ gồm đồng hồ giây, lịch âm dương, dự báo thời tiết, pin/nhiệt/RAM/ổ cứng và ngăn xếp tin nhắn Messenger/Zalo.</string>
     <string name="listener_service_name">Đọc tin nhắn Mess &amp; Zalo cho Widget 4x4</string>
 </resources>

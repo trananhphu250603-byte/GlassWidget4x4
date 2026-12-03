@@ -7,7 +7,8 @@ import org.json.JSONObject
 import java.util.concurrent.ConcurrentHashMap
 
 data class ChatMessage(
-    val key: String,
+    val id: String,
+    val notificationKey: String,
     val appTag: String,        // "MESS" hoặc "ZALO"
     val packageName: String,
     val sender: String,
@@ -15,12 +16,21 @@ data class ChatMessage(
     val timestamp: Long
 )
 
-object MessageStore {
-    private const val PREFS_NAME = "glass_widget_msgs"
-    private const val KEY_MESSAGES = "messages_json"
-    private const val MAX_MESSAGES = 12
+data class DisplayMessageItem(
+    val notificationKey: String,
+    val appTag: String,
+    val packageName: String,
+    val sender: String,
+    val previewBody: String,
+    val messageCount: Int,
+    val timestamp: Long
+)
 
-    // Lưu tạm PendingIntent trong RAM để chạm vào tin nhắn mở thẳng khung chat
+object MessageStore {
+    private const val PREFS_NAME = "glass_widget_msgs_v2"
+    private const val KEY_MESSAGES = "messages_json"
+    private const val MAX_STORED_MESSAGES = 60
+
     private val contentIntents = ConcurrentHashMap<String, PendingIntent>()
 
     fun putContentIntent(key: String, intent: PendingIntent?) {
@@ -31,23 +41,36 @@ object MessageStore {
 
     fun getContentIntent(key: String): PendingIntent? = contentIntents[key]
 
+    /**
+     * Thêm danh sách tin nhắn từ một thông báo mới mà KHÔNG xóa các tin cũ hơn của cùng người gửi.
+     * Tự chống trùng lặp nếu thông báo cập nhật lại cùng nội dung.
+     */
     @Synchronized
-    fun addOrUpdate(context: Context, message: ChatMessage) {
+    fun addMessages(context: Context, incoming: List<ChatMessage>) {
+        if (incoming.isEmpty()) return
         val list = getAll(context).toMutableList()
-        // Xóa bản cũ trùng key hoặc trùng người gửi + app để không bị lặp
-        list.removeAll {
-            it.key == message.key ||
-                (it.appTag == message.appTag && it.sender.equals(message.sender, ignoreCase = true))
+
+        for (msg in incoming) {
+            // Chống trùng lặp chính xác tin nhắn vừa lưu
+            val alreadyExists = list.any { existing ->
+                existing.appTag == msg.appTag &&
+                    existing.sender.equals(msg.sender, ignoreCase = true) &&
+                    existing.content == msg.content &&
+                    kotlin.math.abs(existing.timestamp - msg.timestamp) < 120_000L
+            }
+            if (!alreadyExists) {
+                list.add(0, msg)
+            }
         }
-        list.add(0, message)
-        val trimmed = list.take(MAX_MESSAGES)
-        saveAll(context, trimmed)
+
+        val sorted = list.sortedByDescending { it.timestamp }.take(MAX_STORED_MESSAGES)
+        saveAll(context, sorted)
     }
 
     @Synchronized
-    fun removeByKey(context: Context, key: String) {
+    fun removeByNotificationKey(context: Context, key: String) {
         contentIntents.remove(key)
-        val list = getAll(context).filterNot { it.key == key }
+        val list = getAll(context).filterNot { it.notificationKey == key }
         saveAll(context, list)
     }
 
@@ -71,7 +94,8 @@ object MessageStore {
                 val obj = arr.getJSONObject(i)
                 result.add(
                     ChatMessage(
-                        key = obj.optString("key"),
+                        id = obj.optString("id"),
+                        notificationKey = obj.optString("notificationKey"),
                         appTag = obj.optString("appTag"),
                         packageName = obj.optString("packageName"),
                         sender = obj.optString("sender"),
@@ -81,16 +105,67 @@ object MessageStore {
                 )
             }
         } catch (_: Exception) {
-            // Bỏ qua nếu dữ liệu lỗi
         }
         return result
+    }
+
+    /**
+     * Trả về danh sách hiển thị cho ListView trên Widget theo chế độ người dùng chọn:
+     * - stackBySender = true: gộp thành từng ngăn xếp theo người gửi, hiện tối đa 3 dòng tin nhắn mới nhất + số đếm.
+     * - stackBySender = false: hiện riêng từng tin nhắn lẻ theo thứ tự mới nhất trước.
+     */
+    fun getDisplayItems(context: Context): List<DisplayMessageItem> {
+        val all = getAll(context)
+        if (all.isEmpty()) return emptyList()
+
+        return if (WidgetPrefs.isStackBySender(context)) {
+            val grouped = LinkedHashMap<String, MutableList<ChatMessage>>()
+            for (msg in all) {
+                val groupId = "${msg.appTag}|${msg.sender.lowercase()}"
+                grouped.getOrPut(groupId) { mutableListOf() }.add(msg)
+            }
+
+            grouped.values.map { msgs ->
+                val newest = msgs.maxByOrNull { it.timestamp } ?: msgs.first()
+                // Lấy tối đa 3 tin nhắn gần nhất, xếp theo thứ tự thời gian đọc từ trên xuống
+                val top3 = msgs.sortedByDescending { it.timestamp }.take(3).reversed()
+                val body = if (msgs.size == 1) {
+                    newest.content
+                } else {
+                    top3.joinToString("
+") { "• ${it.content}" }
+                }
+                DisplayMessageItem(
+                    notificationKey = newest.notificationKey,
+                    appTag = newest.appTag,
+                    packageName = newest.packageName,
+                    sender = newest.sender,
+                    previewBody = body,
+                    messageCount = msgs.size,
+                    timestamp = newest.timestamp
+                )
+            }.sortedByDescending { it.timestamp }
+        } else {
+            all.map { msg ->
+                DisplayMessageItem(
+                    notificationKey = msg.notificationKey,
+                    appTag = msg.appTag,
+                    packageName = msg.packageName,
+                    sender = msg.sender,
+                    previewBody = msg.content,
+                    messageCount = 1,
+                    timestamp = msg.timestamp
+                )
+            }
+        }
     }
 
     private fun saveAll(context: Context, list: List<ChatMessage>) {
         val arr = JSONArray()
         list.forEach { msg ->
             val obj = JSONObject().apply {
-                put("key", msg.key)
+                put("id", msg.id)
+                put("notificationKey", msg.notificationKey)
                 put("appTag", msg.appTag)
                 put("packageName", msg.packageName)
                 put("sender", msg.sender)
