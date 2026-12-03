@@ -23,6 +23,7 @@ object WidgetPrefs {
     private const val KEY_WEATHER_LAT = "weather_lat"
     private const val KEY_WEATHER_LON = "weather_lon"
     private const val KEY_REFRESH_MINUTES = "refresh_minutes"
+    private const val KEY_USE_GPS_AUTO = "use_gps_auto"
 
     // V7: Tùy chỉnh kích cỡ từng thành phần & bo góc Widget
     private const val KEY_SIZE_CLOCK = "v7_size_clock"
@@ -198,6 +199,13 @@ object WidgetPrefs {
 
     fun setRefreshMinutes(context: Context, mins: Int) {
         prefs(context).edit().putInt(KEY_REFRESH_MINUTES, mins.coerceIn(5, 1440)).apply()
+    }
+
+    fun isUseGpsAuto(context: Context): Boolean =
+        prefs(context).getBoolean(KEY_USE_GPS_AUTO, false)
+
+    fun setUseGpsAuto(context: Context, enabled: Boolean) {
+        prefs(context).edit().putBoolean(KEY_USE_GPS_AUTO, enabled).apply()
     }
 
     // ---- Kích thước các thành phần ----

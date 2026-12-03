@@ -2,6 +2,6 @@
 <resources>
     <string name="app_name">Widget Pro 4x4</string>
     <string name="widget_name">Widget Pro 4x4 (Lịch Việt + Thời tiết + Mess/Zalo)</string>
-    <string name="widget_desc">Widget 4x4 v7: đồng hồ &amp; 4 nút thông báo lớn hơn, tùy chỉnh kích cỡ từng thành phần &amp; bo góc trực tiếp trong app.</string>
+    <string name="widget_desc">Widget 4x4 v9: icon ứng dụng Liquid Glass Pro mới, quyền vị trí Luôn cho phép, bộ 12 icon thời tiết 3D ngày/đêm, nhấn 1 lần xem trước nổi và nhấn 2 lần mở thẳng app chat.</string>
     <string name="listener_service_name">Đọc tin nhắn Mess &amp; Zalo cho Widget Pro 4x4</string>
 </resources>

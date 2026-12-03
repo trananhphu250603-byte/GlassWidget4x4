@@ -556,10 +556,11 @@
 
         <ImageView
             android:id="@+id/iv_weather_icon"
-            android:layout_width="18dp"
-            android:layout_height="18dp"
+            android:layout_width="28dp"
+            android:layout_height="28dp"
             android:contentDescription="thời tiết"
-            android:src="@drawable/ic_weather_partly" />
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_wx_partly_day" />
 
         <TextView
             android:id="@+id/tv_weather_temp"

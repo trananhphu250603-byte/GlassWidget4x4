@@ -4,6 +4,8 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <!-- Cho phép mở thẳng Đồng hồ, Lịch, Thời tiết, Trình quản lý, Messenger & Zalo trên Android 11+ -->
@@ -13,7 +15,7 @@
         <package android:name="com.facebook.mlite" />
         <package android:name="com.zing.zalo" />
 
-        <!-- Đồng hồ (Honor / Huawei / Google / AOSP / Samsung / Xiaomi / Oppo) -->
+        <!-- Đồng hồ -->
         <package android:name="com.hihonor.deskclock" />
         <package android:name="com.huawei.deskclock" />
         <package android:name="com.android.deskclock" />
@@ -74,12 +76,14 @@
             </intent-filter>
         </activity>
 
-        <!-- Popup xem trước ngăn xếp tin nhắn iOS-style -->
+        <!-- Popup nổi xem trước tin nhắn tách task hoàn toàn (không bao giờ kéo MainActivity lên nền) -->
         <activity
             android:name=".MessagePreviewActivity"
             android:excludeFromRecents="true"
             android:exported="false"
-            android:launchMode="singleTop"
+            android:launchMode="singleInstance"
+            android:noHistory="true"
+            android:taskAffinity=""
             android:theme="@style/Theme.GlassPreviewDialog" />
 
         <!-- Widget 4x4 Kính mờ -->

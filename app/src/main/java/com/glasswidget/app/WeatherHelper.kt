@@ -1,6 +1,14 @@
 package com.glasswidget.app
 
+import android.Manifest
+import android.annotation.SuppressLint
 import android.content.Context
+import android.content.pm.PackageManager
+import android.location.Geocoder
+import android.location.Location
+import android.location.LocationManager
+import android.os.Build
+import androidx.core.content.ContextCompat
 import org.json.JSONArray
 import org.json.JSONObject
 import java.net.HttpURLConnection
@@ -20,6 +28,7 @@ data class WeatherData(
     val cityName: String,
     val currentTemp: Int,
     val weatherCode: Int,
+    val isDay: Boolean,
     val conditionText: String,
     val todayMin: Int,
     val todayMax: Int,
@@ -39,6 +48,81 @@ object WeatherHelper {
     private const val PREFS_NAME = "glass_widget_weather_cache_v4"
     private const val KEY_JSON = "weather_json"
 
+    fun hasForegroundLocation(context: Context): Boolean {
+        val fine = ContextCompat.checkSelfPermission(
+            context,
+            Manifest.permission.ACCESS_FINE_LOCATION
+        ) == PackageManager.PERMISSION_GRANTED
+        val coarse = ContextCompat.checkSelfPermission(
+            context,
+            Manifest.permission.ACCESS_COARSE_LOCATION
+        ) == PackageManager.PERMISSION_GRANTED
+        return fine || coarse
+    }
+
+    fun hasBackgroundLocation(context: Context): Boolean {
+        if (!hasForegroundLocation(context)) return false
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.ACCESS_BACKGROUND_LOCATION
+            ) == PackageManager.PERMISSION_GRANTED
+        } else {
+            true
+        }
+    }
+
+    @SuppressLint("MissingPermission")
+    fun getBestLastLocation(context: Context): Location? {
+        if (!hasForegroundLocation(context)) return null
+        val lm = context.getSystemService(Context.LOCATION_SERVICE) as? LocationManager ?: return null
+        val providers = listOf(
+            LocationManager.GPS_PROVIDER,
+            LocationManager.NETWORK_PROVIDER,
+            LocationManager.PASSIVE_PROVIDER
+        )
+        var best: Location? = null
+        for (p in providers) {
+            val loc = try {
+                lm.getLastKnownLocation(p)
+            } catch (_: Exception) {
+                null
+            }
+            if (loc != null && (best == null || loc.time > best.time)) {
+                best = loc
+            }
+        }
+        return best
+    }
+
+    @Suppress("DEPRECATION")
+    fun resolveVietnamesePlaceName(context: Context, lat: Double, lon: Double): String {
+        return try {
+            val geocoder = Geocoder(context, Locale("vi", "VN"))
+            val results = geocoder.getFromLocation(lat, lon, 1)
+            val addr = results?.firstOrNull()
+            val district = addr?.subAdminArea?.trim().orEmpty()
+            val city = addr?.locality?.trim().orEmpty()
+            val province = addr?.adminArea?.trim().orEmpty()
+            when {
+                district.isNotEmpty() -> district
+                city.isNotEmpty() -> city
+                province.isNotEmpty() -> province
+                else -> "Vị trí của bạn"
+            }
+        } catch (_: Exception) {
+            "Vị trí của bạn"
+        }
+    }
+
+    fun refreshGpsLocationIfPermitted(context: Context): Boolean {
+        if (!WidgetPrefs.isUseGpsAuto(context) || !hasForegroundLocation(context)) return false
+        val loc = getBestLastLocation(context) ?: return false
+        val placeName = resolveVietnamesePlaceName(context, loc.latitude, loc.longitude)
+        WidgetPrefs.setWeatherLocation(context, placeName, loc.latitude, loc.longitude)
+        return true
+    }
+
     fun getCached(context: Context): WeatherData? {
         val raw = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .getString(KEY_JSON, null) ?: return null
@@ -57,10 +141,12 @@ object WeatherHelper {
                     )
                 )
             }
+            val fallbackIsDay = Calendar.getInstance().get(Calendar.HOUR_OF_DAY) in 6..17
             WeatherData(
                 cityName = o.optString("cityName", WidgetPrefs.getWeatherCity(context)),
                 currentTemp = o.optInt("currentTemp", 0),
                 weatherCode = o.optInt("weatherCode", 0),
+                isDay = if (o.has("isDay")) o.optBoolean("isDay", fallbackIsDay) else fallbackIsDay,
                 conditionText = o.optString("conditionText", "Ít mây"),
                 todayMin = o.optInt("todayMin", 0),
                 todayMax = o.optInt("todayMax", 0),
@@ -81,6 +167,9 @@ object WeatherHelper {
     }
 
     fun fetchAndSaveSync(context: Context): WeatherData? {
+        // Nếu bật tự động GPS + đã cấp quyền vị trí -> cập nhật tọa độ mới nhất trước khi gọi thời tiết
+        refreshGpsLocationIfPermitted(context)
+
         val city = WidgetPrefs.getWeatherCity(context)
         val lat = WidgetPrefs.getWeatherLat(context)
         val lon = WidgetPrefs.getWeatherLon(context)
@@ -88,7 +177,7 @@ object WeatherHelper {
         val urlStr = String.format(
             Locale.US,
             "https://api.open-meteo.com/v1/forecast?latitude=%.4f&longitude=%.4f" +
-                "&current=temperature_2m,weather_code" +
+                "&current=temperature_2m,weather_code,is_day" +
                 "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max" +
                 "&timezone=auto&forecast_days=7",
             lat, lon
@@ -108,6 +197,8 @@ object WeatherHelper {
             val current = root.getJSONObject("current")
             val currentTemp = Math.round(current.optDouble("temperature_2m", 28.0)).toInt()
             val weatherCode = current.optInt("weather_code", 1)
+            val fallbackDay = if (Calendar.getInstance().get(Calendar.HOUR_OF_DAY) in 6..17) 1 else 0
+            val isDay = current.optInt("is_day", fallbackDay) == 1
 
             val daily = root.getJSONObject("daily")
             val maxArr = daily.getJSONArray("temperature_2m_max")
@@ -138,7 +229,8 @@ object WeatherHelper {
                 cityName = city,
                 currentTemp = currentTemp,
                 weatherCode = weatherCode,
-                conditionText = codeToVietnamese(weatherCode),
+                isDay = isDay,
+                conditionText = codeToVietnamese(weatherCode, isDay),
                 todayMin = todayMin,
                 todayMax = todayMax,
                 rainChance = todayRain,
@@ -182,25 +274,31 @@ object WeatherHelper {
         }
     }
 
-    fun iconResForCode(code: Int): Int = when (code) {
-        0 -> R.drawable.ic_weather_sun
-        1, 2 -> R.drawable.ic_weather_partly
-        3, 45, 48 -> R.drawable.ic_weather_cloud
-        in 51..67, in 80..82 -> R.drawable.ic_weather_rain
-        in 95..99 -> R.drawable.ic_weather_storm
-        else -> R.drawable.ic_weather_partly
+    fun iconResForCode(code: Int, isDay: Boolean = true): Int = when (code) {
+        0 -> if (isDay) R.drawable.ic_wx_clear_day else R.drawable.ic_wx_clear_night
+        1 -> if (isDay) R.drawable.ic_wx_mostly_clear_day else R.drawable.ic_wx_mostly_clear_night
+        2 -> if (isDay) R.drawable.ic_wx_partly_day else R.drawable.ic_wx_partly_night
+        3 -> R.drawable.ic_wx_overcast
+        45, 48 -> R.drawable.ic_wx_fog
+        in 51..57 -> R.drawable.ic_wx_drizzle
+        61, 80 -> if (isDay) R.drawable.ic_wx_rain_day else R.drawable.ic_wx_rain_heavy
+        63, 65, 66, 67, 81, 82 -> R.drawable.ic_wx_rain_heavy
+        in 95..99 -> R.drawable.ic_wx_storm
+        else -> if (isDay) R.drawable.ic_wx_partly_day else R.drawable.ic_wx_partly_night
     }
 
-    fun codeToVietnamese(code: Int): String = when (code) {
-        0 -> "Trời quang"
-        1 -> "Nắng nhẹ"
-        2 -> "Ít mây"
+    fun codeToVietnamese(code: Int, isDay: Boolean = true): String = when (code) {
+        0 -> if (isDay) "Trời quang" else "Đêm quang"
+        1 -> if (isDay) "Nắng nhẹ" else "Ít mây đêm"
+        2 -> "Có mây"
         3 -> "Nhiều mây"
         45, 48 -> "Sương mù"
-        51, 53, 55 -> "Mưa phùn"
-        61, 63 -> "Mưa nhẹ"
-        65 -> "Mưa to"
-        80, 81, 82 -> "Mưa rào"
+        51, 53, 55, 56, 57 -> "Mưa phùn"
+        61 -> "Mưa nhẹ"
+        63 -> "Mưa vừa"
+        65, 66, 67 -> "Mưa to"
+        80 -> "Mưa rào nhẹ"
+        81, 82 -> "Mưa rào lớn"
         95, 96, 99 -> "Mưa dông"
         else -> "Có mây"
     }
@@ -229,6 +327,7 @@ object WeatherHelper {
             put("cityName", data.cityName)
             put("currentTemp", data.currentTemp)
             put("weatherCode", data.weatherCode)
+            put("isDay", data.isDay)
             put("conditionText", data.conditionText)
             put("todayMin", data.todayMin)
             put("todayMax", data.todayMax)

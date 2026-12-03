@@ -66,7 +66,7 @@
                 android:paddingTop="5dp"
                 android:paddingEnd="10dp"
                 android:paddingBottom="5dp"
-                android:text="v7.0"
+                android:text="v9.0"
                 android:textColor="#4ADE80"
                 android:textSize="11.5sp"
                 android:textStyle="bold" />
@@ -153,10 +153,19 @@
                     android:textSize="12sp"
                     android:textStyle="bold" />
 
+                <ImageView
+                    android:id="@+id/iv_preview_weather"
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:layout_marginStart="10dp"
+                    android:contentDescription="thời tiết"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_wx_partly_day" />
+
                 <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="12dp"
+                    android:layout_marginStart="8dp"
                     android:layout_weight="1"
                     android:orientation="vertical">
 
@@ -924,6 +933,28 @@
                     </LinearLayout>
 
                     <TextView
+                        android:id="@+id/tv_weather_loc_perm"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:text="Quyền vị trí thời tiết: Chưa bật 'Luôn cho phép'"
+                        android:textColor="#FACC15"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+
+                    <Button
+                        android:id="@+id/btn_weather_always_perm"
+                        android:layout_width="match_parent"
+                        android:layout_height="40dp"
+                        android:layout_marginTop="8dp"
+                        android:background="@drawable/bg_btn_secondary"
+                        android:text="Bật Vị trí 'Luôn cho phép' (Cập nhật thời tiết nền)"
+                        android:textAllCaps="false"
+                        android:textColor="#38BDF8"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+
+                    <TextView
                         android:id="@+id/tv_refresh_interval_label"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
@@ -1168,13 +1199,35 @@
                         android:textSize="13sp"
                         android:textStyle="bold" />
 
+                    <TextView
+                        android:id="@+id/tv_location_perm_status"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:text="Vị trí nền: Chưa cấp quyền"
+                        android:textColor="#FB923C"
+                        android:textSize="13.5sp"
+                        android:textStyle="bold" />
+
+                    <Button
+                        android:id="@+id/btn_location_always"
+                        android:layout_width="match_parent"
+                        android:layout_height="44dp"
+                        android:layout_marginTop="8dp"
+                        android:background="@drawable/bg_btn_primary"
+                        android:text="2. Cấp quyền Vị trí 'Luôn cho phép' (Thời tiết nền)"
+                        android:textAllCaps="false"
+                        android:textColor="#FFFFFF"
+                        android:textSize="12.5sp"
+                        android:textStyle="bold" />
+
                     <Button
                         android:id="@+id/btn_battery_settings"
                         android:layout_width="match_parent"
                         android:layout_height="42dp"
                         android:layout_marginTop="8dp"
                         android:background="@drawable/bg_btn_secondary"
-                        android:text="2. Tắt giới hạn pin (Không giới hạn pin)"
+                        android:text="3. Tắt giới hạn pin (Không giới hạn pin)"
                         android:textAllCaps="false"
                         android:textColor="#FFFFFF"
                         android:textSize="12.5sp" />
@@ -1184,10 +1237,10 @@
                         android:layout_width="match_parent"
                         android:layout_height="44dp"
                         android:layout_marginTop="8dp"
-                        android:background="@drawable/bg_btn_primary"
-                        android:text="3. Ghim Widget Pro 4x4 ra màn hình chính"
+                        android:background="@drawable/bg_btn_secondary"
+                        android:text="4. Ghim Widget Pro 4x4 ra màn hình chính"
                         android:textAllCaps="false"
-                        android:textColor="#FFFFFF"
+                        android:textColor="#818CF8"
                         android:textSize="13sp"
                         android:textStyle="bold" />
                 </LinearLayout>

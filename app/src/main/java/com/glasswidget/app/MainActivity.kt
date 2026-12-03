@@ -8,13 +8,15 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Color
-import android.location.LocationManager
+import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import android.util.TypedValue
 import android.view.View
 import android.widget.Button
 import android.widget.EditText
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.SeekBar
 import android.widget.TextView
@@ -31,6 +33,7 @@ class MainActivity : AppCompatActivity() {
     companion object {
         const val EXTRA_OPEN_TAB = "extra_open_tab"
         private const val REQ_LOCATION = 1001
+        private const val REQ_BG_LOCATION = 1002
         private val OPACITY_LABELS = arrayOf(
             "Siêu trong (25%)",
             "Kính nhẹ (40%)",
@@ -46,6 +49,11 @@ class MainActivity : AppCompatActivity() {
     }
 
     private lateinit var tvPermissionStatus: TextView
+    private lateinit var tvLocationPermStatus: TextView
+    private lateinit var tvWeatherLocPerm: TextView
+    private lateinit var btnWeatherAlwaysPerm: Button
+    private lateinit var ivPreviewWeather: ImageView
+    private var pendingAskBackgroundLocation = false
     private lateinit var tvWeatherStatus: TextView
     private lateinit var tvOpacityLabel: TextView
     private lateinit var tvRefreshIntervalLabel: TextView
@@ -145,6 +153,10 @@ class MainActivity : AppCompatActivity() {
 
     private fun bindViews() {
         tvPermissionStatus = findViewById(R.id.tv_permission_status)
+        tvLocationPermStatus = findViewById(R.id.tv_location_perm_status)
+        tvWeatherLocPerm = findViewById(R.id.tv_weather_loc_perm)
+        btnWeatherAlwaysPerm = findViewById(R.id.btn_weather_always_perm)
+        ivPreviewWeather = findViewById(R.id.iv_preview_weather)
         tvWeatherStatus = findViewById(R.id.tv_weather_status)
         tvOpacityLabel = findViewById(R.id.tv_opacity_label)
         tvRefreshIntervalLabel = findViewById(R.id.tv_refresh_interval_label)
@@ -424,6 +436,7 @@ class MainActivity : AppCompatActivity() {
             Thread {
                 val found = WeatherHelper.searchCitySync(query)
                 if (found != null) {
+                    WidgetPrefs.setUseGpsAuto(this, false)
                     WidgetPrefs.setWeatherLocation(this, found.name, found.lat, found.lon)
                     val weather = WeatherHelper.fetchAndSaveSync(this)
                     runOnUiThread {
@@ -452,6 +465,8 @@ class MainActivity : AppCompatActivity() {
         }
 
         findViewById<Button>(R.id.btn_use_gps).setOnClickListener { requestGpsWeather() }
+        findViewById<Button>(R.id.btn_weather_always_perm).setOnClickListener { requestAlwaysAllowLocation() }
+        findViewById<Button>(R.id.btn_location_always).setOnClickListener { requestAlwaysAllowLocation() }
         findViewById<Button>(R.id.btn_refresh_weather).setOnClickListener { triggerWeatherFetch(showToast = true) }
 
         btnInt5.setOnClickListener { setRefreshInterval(5) }
@@ -631,6 +646,13 @@ class MainActivity : AppCompatActivity() {
 
         val stats = SystemInfoHelper.collect(this)
         val weather = WeatherHelper.getCached(this)
+        if (weather != null) {
+            ivPreviewWeather.setImageResource(
+                WeatherHelper.iconResForCode(weather.weatherCode, weather.isDay)
+            )
+        } else {
+            ivPreviewWeather.setImageResource(R.drawable.ic_wx_partly_day)
+        }
         val weatherStr = if (weather != null) {
             " • ${weather.currentTemp}°C ${weather.conditionText}"
         } else {
@@ -676,11 +698,37 @@ class MainActivity : AppCompatActivity() {
     private fun refreshPermissionUi() {
         val granted = ChatNotificationService.isPermissionGranted(this)
         if (granted) {
-            tvPermissionStatus.text = "Đã bật quyền (Sẵn sàng nhận tin Mess & Zalo)"
+            tvPermissionStatus.text = "Thông báo: Đã bật (Sẵn sàng nhận Mess & Zalo)"
             tvPermissionStatus.setTextColor(Color.parseColor("#4ADE80"))
         } else {
-            tvPermissionStatus.text = "Chưa bật quyền đọc thông báo"
+            tvPermissionStatus.text = "Thông báo: Chưa bật quyền đọc tin nhắn"
             tvPermissionStatus.setTextColor(Color.parseColor("#FB923C"))
+        }
+
+        val hasFg = WeatherHelper.hasForegroundLocation(this)
+        val hasBg = WeatherHelper.hasBackgroundLocation(this)
+        when {
+            hasBg -> {
+                tvLocationPermStatus.text = "Vị trí nền: Đã bật 'Luôn cho phép'"
+                tvLocationPermStatus.setTextColor(Color.parseColor("#4ADE80"))
+                tvWeatherLocPerm.text = "Quyền vị trí thời tiết: Đã bật 'Luôn cho phép' ✓"
+                tvWeatherLocPerm.setTextColor(Color.parseColor("#4ADE80"))
+                btnWeatherAlwaysPerm.text = "Đã bật Vị trí 'Luôn cho phép' (Bấm để kiểm tra)"
+            }
+            hasFg -> {
+                tvLocationPermStatus.text = "Vị trí nền: Chỉ khi dùng app (Bấm nút dưới chọn 'Luôn cho phép')"
+                tvLocationPermStatus.setTextColor(Color.parseColor("#FACC15"))
+                tvWeatherLocPerm.text = "Quyền vị trí thời tiết: Chỉ khi dùng app (Chưa bật nền)"
+                tvWeatherLocPerm.setTextColor(Color.parseColor("#FACC15"))
+                btnWeatherAlwaysPerm.text = "Mở Quyền Vị trí -> Chọn 'Luôn cho phép'"
+            }
+            else -> {
+                tvLocationPermStatus.text = "Vị trí nền: Chưa cấp quyền vị trí"
+                tvLocationPermStatus.setTextColor(Color.parseColor("#FB923C"))
+                tvWeatherLocPerm.text = "Quyền vị trí thời tiết: Chưa cấp quyền"
+                tvWeatherLocPerm.setTextColor(Color.parseColor("#FB923C"))
+                btnWeatherAlwaysPerm.text = "Bật Vị trí 'Luôn cho phép' (Cập nhật thời tiết nền)"
+            }
         }
     }
 
@@ -715,14 +763,14 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun requestGpsWeather() {
-        val granted = ContextCompat.checkSelfPermission(
-            this,
-            Manifest.permission.ACCESS_COARSE_LOCATION
-        ) == PackageManager.PERMISSION_GRANTED
-        if (!granted) {
+        if (!WeatherHelper.hasForegroundLocation(this)) {
+            pendingAskBackgroundLocation = false
             ActivityCompat.requestPermissions(
                 this,
-                arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION),
+                arrayOf(
+                    Manifest.permission.ACCESS_FINE_LOCATION,
+                    Manifest.permission.ACCESS_COARSE_LOCATION
+                ),
                 REQ_LOCATION
             )
             return
@@ -730,28 +778,83 @@ class MainActivity : AppCompatActivity() {
         applyLastKnownLocation()
     }
 
+    private fun requestAlwaysAllowLocation() {
+        if (!WeatherHelper.hasForegroundLocation(this)) {
+            pendingAskBackgroundLocation = true
+            ActivityCompat.requestPermissions(
+                this,
+                arrayOf(
+                    Manifest.permission.ACCESS_FINE_LOCATION,
+                    Manifest.permission.ACCESS_COARSE_LOCATION
+                ),
+                REQ_LOCATION
+            )
+            return
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && !WeatherHelper.hasBackgroundLocation(this)) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                Toast.makeText(
+                    this,
+                    "Hãy chọn 'Luôn cho phép' trong màn hình Quyền vị trí để tự cập nhật thời tiết khi tắt màn hình!",
+                    Toast.LENGTH_LONG
+                ).show()
+            }
+            ActivityCompat.requestPermissions(
+                this,
+                arrayOf(Manifest.permission.ACCESS_BACKGROUND_LOCATION),
+                REQ_BG_LOCATION
+            )
+            return
+        }
+        WidgetPrefs.setUseGpsAuto(this, true)
+        applyLastKnownLocation()
+        Toast.makeText(this, "Đã bật quyền Vị trí 'Luôn cho phép'!", Toast.LENGTH_SHORT).show()
+    }
+
+    private fun openAppLocationSettings() {
+        try {
+            val intent = Intent(
+                Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                Uri.parse("package:$packageName")
+            )
+            startActivity(intent)
+            Toast.makeText(
+                this,
+                "Vào mục Quyền -> Vị trí -> chọn 'Luôn cho phép'",
+                Toast.LENGTH_LONG
+            ).show()
+        } catch (_: Exception) {
+            startActivity(Intent(Settings.ACTION_SETTINGS))
+        }
+    }
+
     @SuppressLint("MissingPermission")
     private fun applyLastKnownLocation() {
-        val lm = getSystemService(Context.LOCATION_SERVICE) as LocationManager
-        val providers = listOf(
-            LocationManager.NETWORK_PROVIDER,
-            LocationManager.GPS_PROVIDER,
-            LocationManager.PASSIVE_PROVIDER
-        )
-        val loc = providers.firstNotNullOfOrNull { p ->
-            try {
-                lm.getLastKnownLocation(p)
-            } catch (_: Exception) {
-                null
-            }
-        }
+        val loc = WeatherHelper.getBestLastLocation(this)
         if (loc != null) {
-            WidgetPrefs.setWeatherLocation(this, "Vị trí của bạn", loc.latitude, loc.longitude)
-            triggerWeatherFetch(showToast = true)
+            WidgetPrefs.setUseGpsAuto(this, true)
+            tvWeatherStatus.text = "Đang định vị & tải thời tiết..."
+            Thread {
+                val placeName = WeatherHelper.resolveVietnamesePlaceName(this, loc.latitude, loc.longitude)
+                WidgetPrefs.setWeatherLocation(this, placeName, loc.latitude, loc.longitude)
+                val data = WeatherHelper.fetchAndSaveSync(this)
+                runOnUiThread {
+                    refreshWeatherStatusUi()
+                    refreshLivePreview()
+                    GlassWidgetProvider.updateAllWidgets(this)
+                    if (data != null) {
+                        Toast.makeText(
+                            this,
+                            "Đã cập nhật vị trí: ${data.cityName} (${data.currentTemp}°C • ${data.conditionText})",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
+                }
+            }.start()
         } else {
             Toast.makeText(
                 this,
-                "Chưa lấy được tọa độ GPS. Hãy bật Vị trí hoặc nhập tên thành phố.",
+                "Chưa lấy được tọa độ GPS. Hãy bật Vị trí trên thanh trạng thái hoặc nhập tên thành phố.",
                 Toast.LENGTH_LONG
             ).show()
         }
@@ -763,11 +866,36 @@ class MainActivity : AppCompatActivity() {
         grantResults: IntArray
     ) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-        if (requestCode == REQ_LOCATION &&
-            grantResults.isNotEmpty() &&
-            grantResults[0] == PackageManager.PERMISSION_GRANTED
-        ) {
-            applyLastKnownLocation()
+        when (requestCode) {
+            REQ_LOCATION -> {
+                if (WeatherHelper.hasForegroundLocation(this)) {
+                    refreshPermissionUi()
+                    if (pendingAskBackgroundLocation &&
+                        Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q &&
+                        !WeatherHelper.hasBackgroundLocation(this)
+                    ) {
+                        pendingAskBackgroundLocation = false
+                        requestAlwaysAllowLocation()
+                    } else {
+                        pendingAskBackgroundLocation = false
+                        applyLastKnownLocation()
+                    }
+                }
+            }
+            REQ_BG_LOCATION -> {
+                refreshPermissionUi()
+                if (WeatherHelper.hasBackgroundLocation(this)) {
+                    WidgetPrefs.setUseGpsAuto(this, true)
+                    applyLastKnownLocation()
+                } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q &&
+                    !ActivityCompat.shouldShowRequestPermissionRationale(
+                        this,
+                        Manifest.permission.ACCESS_BACKGROUND_LOCATION
+                    )
+                ) {
+                    openAppLocationSettings()
+                }
+            }
         }
     }
 }

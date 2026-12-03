@@ -246,7 +246,7 @@ class GlassWidgetProvider : AppWidgetProvider() {
             if (weather != null) {
                 views.setImageViewResource(
                     R.id.iv_weather_icon,
-                    WeatherHelper.iconResForCode(weather.weatherCode)
+                    WeatherHelper.iconResForCode(weather.weatherCode, weather.isDay)
                 )
                 views.setTextViewText(R.id.tv_weather_temp, "${weather.currentTemp}°C")
                 views.setTextViewText(
@@ -259,7 +259,7 @@ class GlassWidgetProvider : AppWidgetProvider() {
                     "${weather.todayMin}°/${weather.todayMax}° • Mưa ${weather.rainChance}%$nextPart"
                 )
             } else {
-                views.setImageViewResource(R.id.iv_weather_icon, R.drawable.ic_weather_partly)
+                views.setImageViewResource(R.id.iv_weather_icon, R.drawable.ic_wx_partly_day)
                 views.setTextViewText(R.id.tv_weather_temp, "--°C")
                 views.setTextViewText(
                     R.id.tv_weather_desc,
@@ -448,7 +448,9 @@ class GlassWidgetProvider : AppWidgetProvider() {
             }
             views.setEmptyView(R.id.lv_messages, R.id.tv_empty_state)
 
-            val previewIntent = Intent(context, MessagePreviewActivity::class.java)
+            val previewIntent = Intent(context, MessagePreviewActivity::class.java).apply {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION)
+            }
             val mutableFlag = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 PendingIntent.FLAG_MUTABLE
             } else {

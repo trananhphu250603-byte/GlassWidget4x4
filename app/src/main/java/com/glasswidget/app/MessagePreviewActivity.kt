@@ -19,24 +19,76 @@ class MessagePreviewActivity : AppCompatActivity() {
         const val EXTRA_APP_TAG = "extra_app_tag"
         const val EXTRA_PACKAGE_NAME = "extra_package_name"
         const val EXTRA_SENDER = "extra_sender"
+
+        private const val DOUBLE_TAP_WINDOW_MS = 1500L
+        @Volatile
+        private var lastTapTimeMs: Long = 0L
+        @Volatile
+        private var lastTapThreadId: String = ""
     }
+
+    private var currentKey: String = ""
+    private var currentAppTag: String = ""
+    private var currentPkg: String = ""
+    private var currentSender: String = ""
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_message_preview)
+        if (handleIncomingIntent(intent, isNewIntent = false)) {
+            return
+        }
+    }
 
-        val key = intent.getStringExtra(EXTRA_NOTIFICATION_KEY).orEmpty()
-        val appTag = intent.getStringExtra(EXTRA_APP_TAG).orEmpty()
-        val pkg = intent.getStringExtra(EXTRA_PACKAGE_NAME).orEmpty()
-        val sender = intent.getStringExtra(EXTRA_SENDER).orEmpty()
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleIncomingIntent(intent, isNewIntent = true)
+    }
+
+    private fun handleIncomingIntent(inIntent: Intent?, isNewIntent: Boolean): Boolean {
+        val key = inIntent?.getStringExtra(EXTRA_NOTIFICATION_KEY).orEmpty()
+        val appTag = inIntent?.getStringExtra(EXTRA_APP_TAG).orEmpty()
+        val pkg = inIntent?.getStringExtra(EXTRA_PACKAGE_NAME).orEmpty()
+        val sender = inIntent?.getStringExtra(EXTRA_SENDER).orEmpty()
+
+        val threadId = "${appTag}|${sender.lowercase(Locale.getDefault())}"
+        val now = System.currentTimeMillis()
+        val isRapidDoubleTap =
+            threadId.isNotEmpty() &&
+                threadId == lastTapThreadId &&
+                (now - lastTapTimeMs) <= DOUBLE_TAP_WINDOW_MS
+
+        // Nhấn lần 2 liên tiếp vào thông báo -> nhảy thẳng qua Messenger / Zalo!
+        if (isRapidDoubleTap && (isNewIntent || (now - lastTapTimeMs) <= 850L)) {
+            lastTapTimeMs = 0L
+            lastTapThreadId = ""
+            openTargetChatApp(key, appTag, pkg)
+            closeCleanly()
+            return true
+        }
+
+        lastTapTimeMs = now
+        lastTapThreadId = threadId
+
+        currentKey = key
+        currentAppTag = appTag
+        currentPkg = pkg
+        currentSender = sender
+
+        renderPreviewUi()
+        return false
+    }
+
+    private fun renderPreviewUi() {
+        setContentView(R.layout.activity_message_preview)
 
         val badgeView = findViewById<TextView>(R.id.tv_preview_badge)
         val senderView = findViewById<TextView>(R.id.tv_preview_sender)
         val subtitleView = findViewById<TextView>(R.id.tv_preview_subtitle)
         val container = findViewById<LinearLayout>(R.id.preview_messages_container)
 
-        senderView.text = sender.ifEmpty { "Tin nhắn mới" }
-        if (appTag == "ZALO") {
+        senderView.text = currentSender.ifEmpty { "Tin nhắn mới" }
+        if (currentAppTag == "ZALO") {
             badgeView.text = "Z"
             badgeView.setBackgroundResource(R.drawable.bg_icon_zalo)
         } else {
@@ -44,9 +96,9 @@ class MessagePreviewActivity : AppCompatActivity() {
             badgeView.setBackgroundResource(R.drawable.bg_icon_mess)
         }
 
-        val messages = MessageStore.getMessagesForSender(this, appTag, sender)
-        val appLabel = if (appTag == "ZALO") "Zalo" else "Messenger"
-        subtitleView.text = "$appLabel • ${messages.size} tin nhắn trong ngăn xếp"
+        val messages = MessageStore.getMessagesForSender(this, currentAppTag, currentSender)
+        val appLabel = if (currentAppTag == "ZALO") "Zalo" else "Messenger"
+        subtitleView.text = "$appLabel • ${messages.size} tin nhắn • Chạm lần 2 vào tin để mở app"
 
         val timeFmt = SimpleDateFormat("HH:mm", Locale.getDefault())
         val padH = (12 * resources.displayMetrics.density).toInt()
@@ -75,6 +127,11 @@ class MessagePreviewActivity : AppCompatActivity() {
                     ).apply {
                         bottomMargin = marginB
                     }
+                    // Nhấn lần 2 trực tiếp vào nội dung tin nhắn -> mở ngay ứng dụng chat đó
+                    setOnClickListener {
+                        openTargetChatApp(currentKey, currentAppTag, currentPkg)
+                        closeCleanly()
+                    }
                 }
 
                 val tvText = TextView(this).apply {
@@ -96,36 +153,46 @@ class MessagePreviewActivity : AppCompatActivity() {
             }
         }
 
-        findViewById<LinearLayout>(R.id.preview_backdrop).setOnClickListener { finish() }
+        findViewById<LinearLayout>(R.id.preview_backdrop).setOnClickListener { closeCleanly() }
         findViewById<LinearLayout>(R.id.preview_card).setOnClickListener { }
-        findViewById<TextView>(R.id.btn_preview_close).setOnClickListener { finish() }
+        findViewById<TextView>(R.id.btn_preview_close).setOnClickListener { closeCleanly() }
 
         findViewById<Button>(R.id.btn_preview_dismiss).setOnClickListener {
-            MessageStore.removeThread(this, appTag, sender)
+            MessageStore.removeThread(this, currentAppTag, currentSender)
             GlassWidgetProvider.updateAllWidgets(this)
-            finish()
+            closeCleanly()
         }
 
         findViewById<Button>(R.id.btn_preview_open_app).setOnClickListener {
-            val directIntent = MessageStore.getContentIntent(key)
-            if (directIntent != null) {
-                try {
-                    directIntent.send()
-                    finish()
-                    return@setOnClickListener
-                } catch (_: Exception) {
-                }
-            }
-            val launch = if (pkg.isNotEmpty()) {
-                packageManager.getLaunchIntentForPackage(pkg)
-            } else {
-                null
-            }
-            if (launch != null) {
-                launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                startActivity(launch)
-            }
-            finish()
+            openTargetChatApp(currentKey, currentAppTag, currentPkg)
+            closeCleanly()
         }
+    }
+
+    private fun openTargetChatApp(key: String, appTag: String, pkg: String) {
+        val directIntent = MessageStore.getContentIntent(key)
+        if (directIntent != null) {
+            try {
+                directIntent.send()
+                return
+            } catch (_: Exception) {
+            }
+        }
+        val fallbackPkg = when {
+            pkg.isNotEmpty() -> pkg
+            appTag == "ZALO" -> ChatNotificationService.PKG_ZALO
+            else -> ChatNotificationService.PKG_MESSENGER
+        }
+        val launch = packageManager.getLaunchIntentForPackage(fallbackPkg)
+        if (launch != null) {
+            launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            startActivity(launch)
+        }
+    }
+
+    private fun closeCleanly() {
+        finishAndRemoveTask()
+        @Suppress("DEPRECATION")
+        overridePendingTransition(0, 0)
     }
 }
