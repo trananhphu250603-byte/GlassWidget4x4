@@ -9,6 +9,7 @@ import android.os.Bundle
 import android.provider.Settings
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
+import java.lang.ref.WeakReference
 
 class ChatNotificationService : NotificationListenerService() {
 
@@ -23,6 +24,13 @@ class ChatNotificationService : NotificationListenerService() {
             PKG_ZALO to "ZALO"
         )
 
+        @Volatile
+        private var instanceRef: WeakReference<ChatNotificationService>? = null
+
+        fun syncActiveNotificationsIfConnected() {
+            instanceRef?.get()?.syncActiveNow()
+        }
+
         fun isPermissionGranted(context: Context): Boolean {
             val enabled = Settings.Secure.getString(
                 context.contentResolver,
@@ -35,6 +43,16 @@ class ChatNotificationService : NotificationListenerService() {
 
     override fun onListenerConnected() {
         super.onListenerConnected()
+        instanceRef = WeakReference(this)
+        syncActiveNow()
+    }
+
+    override fun onListenerDisconnected() {
+        super.onListenerDisconnected()
+        instanceRef = null
+    }
+
+    private fun syncActiveNow() {
         try {
             activeNotifications?.forEach { sbn ->
                 processNotification(sbn)
@@ -45,6 +63,7 @@ class ChatNotificationService : NotificationListenerService() {
     }
 
     override fun onNotificationPosted(sbn: StatusBarNotification) {
+        instanceRef = WeakReference(this)
         if (processNotification(sbn)) {
             GlassWidgetProvider.updateAllWidgets(applicationContext)
         }
@@ -93,15 +112,16 @@ class ChatNotificationService : NotificationListenerService() {
                     }
                 }
                 val time = bundle.getLong("time", fallbackTime + idx)
+                val safeTime = if (time > 0) time else fallbackTime + idx
                 extracted.add(
                     ChatMessage(
-                        id = "${sbn.key}_${time}_$idx",
+                        id = "${sbn.key}_${safeTime}_${text.hashCode()}_$idx",
                         notificationKey = sbn.key,
                         appTag = appTag,
                         packageName = sbn.packageName,
                         sender = msgSender,
                         content = text,
-                        timestamp = if (time > 0) time else fallbackTime
+                        timestamp = safeTime
                     )
                 )
             }
@@ -113,15 +133,16 @@ class ChatNotificationService : NotificationListenerService() {
                 for ((idx, lineCs) in textLines.withIndex()) {
                     val line = lineCs?.toString()?.trim() ?: continue
                     if (line.isEmpty() || isNoiseMessage(line)) continue
+                    val safeTime = fallbackTime + idx
                     extracted.add(
                         ChatMessage(
-                            id = "${sbn.key}_line_$idx",
+                            id = "${sbn.key}_line_${safeTime}_${line.hashCode()}_$idx",
                             notificationKey = sbn.key,
                             appTag = appTag,
                             packageName = sbn.packageName,
                             sender = defaultTitle,
                             content = line,
-                            timestamp = fallbackTime + idx
+                            timestamp = safeTime
                         )
                     )
                 }
@@ -137,7 +158,7 @@ class ChatNotificationService : NotificationListenerService() {
             if (rawText.isEmpty() || isNoiseMessage(rawText)) return false
             extracted.add(
                 ChatMessage(
-                    id = "${sbn.key}_$fallbackTime",
+                    id = "${sbn.key}_${fallbackTime}_${rawText.hashCode()}",
                     notificationKey = sbn.key,
                     appTag = appTag,
                     packageName = sbn.packageName,

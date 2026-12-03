@@ -1,5 +1,6 @@
 package com.glasswidget.app
 
+import android.annotation.SuppressLint
 import android.app.PendingIntent
 import android.content.Context
 import org.json.JSONArray
@@ -33,6 +34,8 @@ object MessageStore {
     private const val MAX_STORED_MESSAGES = 100
 
     private val contentIntents = ConcurrentHashMap<String, PendingIntent>()
+    @Volatile
+    private var memoryCache: List<ChatMessage>? = null
 
     fun putContentIntent(key: String, intent: PendingIntent?) {
         if (intent != null) {
@@ -51,26 +54,34 @@ object MessageStore {
     }
 
     @Synchronized
-    fun addMessages(context: Context, incoming: List<ChatMessage>) {
-        if (incoming.isEmpty()) return
+    fun addMessages(context: Context, incoming: List<ChatMessage>): Boolean {
+        if (incoming.isEmpty()) return false
         val list = getAll(context).toMutableList()
+        var changed = false
 
         for (rawMsg in incoming) {
             val tag = normalizeTag(rawMsg.appTag, rawMsg.packageName)
             val msg = rawMsg.copy(appTag = tag)
             val alreadyExists = list.any { existing ->
-                existing.appTag == msg.appTag &&
-                    existing.sender.equals(msg.sender, ignoreCase = true) &&
-                    existing.content == msg.content &&
-                    kotlin.math.abs(existing.timestamp - msg.timestamp) < 90_000L
+                (existing.id.isNotEmpty() && existing.id == msg.id) ||
+                    (
+                        existing.appTag == msg.appTag &&
+                            existing.sender.equals(msg.sender, ignoreCase = true) &&
+                            existing.content == msg.content &&
+                            kotlin.math.abs(existing.timestamp - msg.timestamp) < 3_000L
+                        )
             }
             if (!alreadyExists) {
                 list.add(0, msg)
+                changed = true
             }
         }
 
-        val sorted = list.sortedByDescending { it.timestamp }.take(MAX_STORED_MESSAGES)
-        saveAll(context, sorted)
+        if (changed) {
+            val sorted = list.sortedByDescending { it.timestamp }.take(MAX_STORED_MESSAGES)
+            saveAll(context, sorted)
+        }
+        return changed
     }
 
     @Synchronized
@@ -92,19 +103,26 @@ object MessageStore {
         saveAll(context, remaining)
     }
 
+    @SuppressLint("ApplySharedPref")
     @Synchronized
     fun clearAll(context: Context) {
         contentIntents.clear()
+        memoryCache = emptyList()
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .edit()
             .remove(KEY_MESSAGES)
-            .apply()
+            .commit()
     }
 
     @Synchronized
     fun getAll(context: Context): List<ChatMessage> {
+        memoryCache?.let { return it }
         val raw = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .getString(KEY_MESSAGES, null) ?: return emptyList()
+            .getString(KEY_MESSAGES, null)
+        if (raw.isNullOrEmpty()) {
+            memoryCache = emptyList()
+            return emptyList()
+        }
         val result = mutableListOf<ChatMessage>()
         try {
             val arr = JSONArray(raw)
@@ -126,14 +144,9 @@ object MessageStore {
             }
         } catch (_: Exception) {
         }
-        return result
-    }
-
-    fun getCounts(context: Context): Pair<Int, Int> {
-        val all = getAll(context)
-        val mess = all.count { it.appTag == "MESS" }
-        val zalo = all.count { it.appTag == "ZALO" }
-        return Pair(mess, zalo)
+        val sorted = result.sortedByDescending { it.timestamp }
+        memoryCache = sorted
+        return sorted
     }
 
     fun getMessagesForSender(context: Context, appTag: String, sender: String): List<ChatMessage> {
@@ -143,8 +156,10 @@ object MessageStore {
             .sortedBy { it.timestamp }
     }
 
-    fun getDisplayItems(context: Context): List<DisplayMessageItem> {
-        val all = getAll(context)
+    fun getDisplayItems(context: Context): List<DisplayMessageItem> =
+        getDisplayItemsFrom(context, getAll(context))
+
+    fun getDisplayItemsFrom(context: Context, all: List<ChatMessage>): List<DisplayMessageItem> {
         if (all.isEmpty()) return emptyList()
 
         return if (WidgetPrefs.isStackBySender(context)) {
@@ -181,7 +196,9 @@ object MessageStore {
         }
     }
 
+    @SuppressLint("ApplySharedPref")
     private fun saveAll(context: Context, list: List<ChatMessage>) {
+        memoryCache = list
         val arr = JSONArray()
         list.forEach { msg ->
             val obj = JSONObject().apply {
@@ -198,6 +215,6 @@ object MessageStore {
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .edit()
             .putString(KEY_MESSAGES, arr.toString())
-            .apply()
+            .commit()
     }
 }

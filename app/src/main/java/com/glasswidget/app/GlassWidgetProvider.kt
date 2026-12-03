@@ -9,6 +9,11 @@ import android.content.Intent
 import android.graphics.Color
 import android.net.Uri
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
+import android.provider.AlarmClock
+import android.provider.CalendarContract
+import android.provider.Settings
 import android.view.View
 import android.widget.RemoteViews
 import java.util.Calendar
@@ -20,6 +25,43 @@ class GlassWidgetProvider : AppWidgetProvider() {
         const val ACTION_REFRESH = "com.glasswidget.app.ACTION_REFRESH"
         const val ACTION_CLEAR_MESSAGES = "com.glasswidget.app.ACTION_CLEAR_MESSAGES"
         const val ACTION_TOGGLE_STACK_EXPAND = "com.glasswidget.app.ACTION_TOGGLE_STACK_EXPAND"
+
+        private val mainHandler = Handler(Looper.getMainLooper())
+
+        private val CLOCK_PACKAGES = arrayOf(
+            "com.hihonor.deskclock",
+            "com.huawei.deskclock",
+            "com.android.deskclock",
+            "com.google.android.deskclock",
+            "com.sec.android.app.clockpackage",
+            "com.coloros.alarmclock",
+            "com.oneplus.deskclock"
+        )
+
+        private val CALENDAR_PACKAGES = arrayOf(
+            "com.hihonor.calendar",
+            "com.huawei.calendar",
+            "com.google.android.calendar",
+            "com.android.calendar",
+            "com.samsung.android.calendar",
+            "com.coloros.calendar"
+        )
+
+        private val WEATHER_PACKAGES = arrayOf(
+            "com.hihonor.android.totemweather",
+            "com.huawei.android.totemweather",
+            "com.google.android.apps.weather",
+            "com.sec.android.daemonapp",
+            "com.miui.weather2",
+            "com.coloros.weather2",
+            "com.oppo.weather",
+            "com.vivo.weather"
+        )
+
+        private val SYSTEM_MANAGER_PACKAGES = arrayOf(
+            "com.hihonor.systemmanager",
+            "com.huawei.systemmanager"
+        )
 
         private val DAY_COL_IDS = intArrayOf(
             R.id.day_col_0, R.id.day_col_1, R.id.day_col_2, R.id.day_col_3,
@@ -39,15 +81,26 @@ class GlassWidgetProvider : AppWidgetProvider() {
         )
 
         fun updateAllWidgets(context: Context) {
-            val manager = AppWidgetManager.getInstance(context)
-            val ids = manager.getAppWidgetIds(
-                ComponentName(context, GlassWidgetProvider::class.java)
-            )
-            if (ids.isEmpty()) return
-            for (appWidgetId in ids) {
-                updateSingleWidget(context, manager, appWidgetId)
+            val appCtx = context.applicationContext
+            val task = Runnable {
+                val manager = AppWidgetManager.getInstance(appCtx)
+                val ids = manager.getAppWidgetIds(
+                    ComponentName(appCtx, GlassWidgetProvider::class.java)
+                )
+                if (ids.isEmpty()) return@Runnable
+                for (appWidgetId in ids) {
+                    updateSingleWidget(appCtx, manager, appWidgetId)
+                }
+                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
+                    @Suppress("DEPRECATION")
+                    manager.notifyAppWidgetViewDataChanged(ids, R.id.lv_messages)
+                }
             }
-            manager.notifyAppWidgetViewDataChanged(ids, R.id.lv_messages)
+            if (Looper.myLooper() == Looper.getMainLooper()) {
+                task.run()
+            } else {
+                mainHandler.post(task)
+            }
         }
 
         private fun updateSingleWidget(
@@ -67,7 +120,7 @@ class GlassWidgetProvider : AppWidgetProvider() {
                 WidgetPrefs.getWidgetBackgroundRes(context)
             )
 
-            // Đồng hồ
+            // 1. Đồng hồ
             val use24 = WidgetPrefs.isUse24Hour(context)
             val showSec = WidgetPrefs.isShowSeconds(context)
             views.setViewVisibility(R.id.clock_group_24, if (use24) View.VISIBLE else View.GONE)
@@ -80,7 +133,7 @@ class GlassWidgetProvider : AppWidgetProvider() {
             views.setTextColor(R.id.clock_hm_12, primaryColor)
             views.setTextColor(R.id.clock_sec_12, secondaryColor)
 
-            // Ngày dương + Ngày âm
+            // 2. Ngày dương + Ngày âm
             val now = Calendar.getInstance()
             val dayOfMonth = now.get(Calendar.DAY_OF_MONTH)
             val month = now.get(Calendar.MONTH) + 1
@@ -114,7 +167,7 @@ class GlassWidgetProvider : AppWidgetProvider() {
             )
             views.setTextColor(R.id.tv_lunar_date, secondaryColor)
 
-            // Thông số hệ thống
+            // 3. Thông số hệ thống
             val stats = SystemInfoHelper.collect(context)
             views.setTextViewText(R.id.tv_device_model, stats.deviceModel)
             views.setTextColor(R.id.tv_device_model, primaryColor)
@@ -155,7 +208,7 @@ class GlassWidgetProvider : AppWidgetProvider() {
             views.setTextViewText(R.id.tv_storage_free, stats.storageFreeText)
             views.setProgressBar(R.id.pb_storage, 100, stats.storageUsedPct, false)
 
-            // Dự báo thời tiết
+            // 4. Dự báo thời tiết
             val weather = WeatherHelper.getCached(context)
             views.setInt(
                 R.id.box_weather,
@@ -186,15 +239,15 @@ class GlassWidgetProvider : AppWidgetProvider() {
                 views.setTextViewText(R.id.tv_weather_temp, "--°C")
                 views.setTextViewText(
                     R.id.tv_weather_desc,
-                    "${WidgetPrefs.getWeatherCity(context)} • Chạm để tải thời tiết"
+                    "${WidgetPrefs.getWeatherCity(context)} • Chạm xem thời tiết"
                 )
                 views.setTextViewText(
                     R.id.tv_weather_forecast,
-                    "Mở tab Thời tiết hoặc bấm nút làm mới ↻"
+                    "Bấm nút làm mới ↻ để tải dự báo"
                 )
             }
 
-            // Tab tuần
+            // 5. Tab tuần
             val showWeekTab = WidgetPrefs.isShowWeekTab(context)
             views.setViewVisibility(R.id.box_week_tab, if (showWeekTab) View.VISIBLE else View.GONE)
 
@@ -266,12 +319,32 @@ class GlassWidgetProvider : AppWidgetProvider() {
                 }
             }
 
-            // Sự kiện chạm nút trực tiếp
-            val openSettingsIntent = createOpenMainPendingIntent(context, 300)
-            views.setOnClickPendingIntent(R.id.btn_settings, openSettingsIntent)
-            views.setOnClickPendingIntent(R.id.box_clock_date, openSettingsIntent)
-            views.setOnClickPendingIntent(R.id.box_weather, openSettingsIntent)
+            // 6. Bấm vào mục nào nhảy sang đúng App đó!
+            // Đồng hồ -> App Đồng hồ
+            views.setOnClickPendingIntent(R.id.box_clock, createOpenClockPendingIntent(context, 401))
+            // Ngày dương/âm & Lịch tuần -> App Lịch (hoặc App Thời tiết nếu đang ở chế độ 7 ngày thời tiết)
+            val calendarPending = createOpenCalendarPendingIntent(context, 402)
+            val weatherPending = createOpenWeatherPendingIntent(context, 403)
+            views.setOnClickPendingIntent(R.id.box_date, calendarPending)
+            views.setOnClickPendingIntent(R.id.box_weather, weatherPending)
+            views.setOnClickPendingIntent(
+                R.id.box_week_tab,
+                if (WidgetPrefs.isWeekCalendarMode(context)) calendarPending else weatherPending
+            )
+            // Pin & Nhiệt độ -> Cài đặt Pin
+            val batteryPending = createOpenBatteryPendingIntent(context, 404)
+            views.setOnClickPendingIntent(R.id.card_battery, batteryPending)
+            views.setOnClickPendingIntent(R.id.card_temp, batteryPending)
+            // RAM -> Trình quản lý hệ thống / Ứng dụng
+            views.setOnClickPendingIntent(R.id.card_ram, createOpenRamPendingIntent(context, 405))
+            // Ổ cứng -> Cài đặt Bộ nhớ
+            views.setOnClickPendingIntent(R.id.card_storage, createOpenStoragePendingIntent(context, 406))
+            // Tên máy -> Giới thiệu điện thoại
+            views.setOnClickPendingIntent(R.id.tv_device_model, createOpenAboutPhonePendingIntent(context, 407))
+            // Bánh răng ⚙ -> Mở app chỉnh Widget Pro 4x4
+            views.setOnClickPendingIntent(R.id.btn_settings, createOpenMainPendingIntent(context, 300))
 
+            // Các nút điều khiển & Mess/Zalo
             views.setOnClickPendingIntent(
                 R.id.btn_refresh,
                 createBroadcastPendingIntent(context, ACTION_REFRESH, 101)
@@ -293,10 +366,12 @@ class GlassWidgetProvider : AppWidgetProvider() {
                 createOpenAppPendingIntent(context, ChatNotificationService.PKG_ZALO, 202)
             )
 
-            // Ngăn xếp thông báo + Đếm chính xác Mess/Zalo
+            // 7. Ngăn xếp thông báo + Đếm đồng bộ 100% cùng 1 snapshot (không bao giờ lệch hay đứng số!)
             val hasPermission = ChatNotificationService.isPermissionGranted(context)
             val allMessages = MessageStore.getAll(context)
-            val (messCount, zaloCount) = MessageStore.getCounts(context)
+            val messCount = allMessages.count { it.appTag == "MESS" }
+            val zaloCount = allMessages.count { it.appTag == "ZALO" }
+            val displayItems = MessageStore.getDisplayItemsFrom(context, allMessages)
             val isStacked = WidgetPrefs.isStackBySender(context)
 
             views.setTextColor(R.id.tv_msg_header, secondaryColor)
@@ -304,19 +379,30 @@ class GlassWidgetProvider : AppWidgetProvider() {
             views.setTextViewText(R.id.badge_zalo_count, "Zalo $zaloCount")
             views.setTextViewText(
                 R.id.tv_msg_header,
-                if (isStacked) "NGĂN XẾP" else "TẤT CẢ TIN"
+                if (isStacked) "NGĂN XẾP" else "TẤT CẢ"
             )
             views.setTextViewText(
                 R.id.btn_expand_toggle,
                 if (isStacked) "Bung tất cả" else "Xếp ngăn"
             )
 
-            val serviceIntent = Intent(context, MessageListWidgetService::class.java).apply {
-                putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
-                data = Uri.parse(toUri(Intent.URI_INTENT_SCHEME))
+            // Android 12+ (API 31+): gắn trực tiếp RemoteCollectionItems vào cùng 1 RemoteViews -> cập nhật tức thì!
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                val builder = RemoteViews.RemoteCollectionItems.Builder()
+                displayItems.forEachIndexed { idx, item ->
+                    builder.addItem(idx.toLong(), MessageItemViewBuilder.build(context, item))
+                }
+                builder.setHasStableIds(false)
+                builder.setViewTypeCount(1)
+                views.setRemoteAdapter(R.id.lv_messages, builder.build())
+            } else {
+                val serviceIntent = Intent(context, MessageListWidgetService::class.java).apply {
+                    putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
+                    data = Uri.parse(toUri(Intent.URI_INTENT_SCHEME))
+                }
+                @Suppress("DEPRECATION")
+                views.setRemoteAdapter(R.id.lv_messages, serviceIntent)
             }
-            @Suppress("DEPRECATION")
-            views.setRemoteAdapter(R.id.lv_messages, serviceIntent)
             views.setEmptyView(R.id.lv_messages, R.id.tv_empty_state)
 
             val previewIntent = Intent(context, MessagePreviewActivity::class.java)
@@ -363,6 +449,86 @@ class GlassWidgetProvider : AppWidgetProvider() {
             manager.updateAppWidget(appWidgetId, views)
         }
 
+        private fun findLaunchIntentFromPackages(context: Context, packages: Array<String>): Intent? {
+            val pm = context.packageManager
+            for (pkg in packages) {
+                val launch = pm.getLaunchIntentForPackage(pkg)
+                if (launch != null) {
+                    launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    return launch
+                }
+            }
+            return null
+        }
+
+        private fun wrapActivityIntent(context: Context, intent: Intent, requestCode: Int): PendingIntent {
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            return PendingIntent.getActivity(
+                context,
+                requestCode,
+                intent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+        }
+
+        private fun createOpenClockPendingIntent(context: Context, requestCode: Int): PendingIntent {
+            val intent = findLaunchIntentFromPackages(context, CLOCK_PACKAGES)
+                ?: Intent(AlarmClock.ACTION_SHOW_ALARMS)
+            return wrapActivityIntent(context, intent, requestCode)
+        }
+
+        private fun createOpenCalendarPendingIntent(context: Context, requestCode: Int): PendingIntent {
+            val intent = findLaunchIntentFromPackages(context, CALENDAR_PACKAGES)
+                ?: Intent(Intent.ACTION_VIEW).apply {
+                    data = CalendarContract.CONTENT_URI.buildUpon().appendPath("time").build()
+                }
+            return wrapActivityIntent(context, intent, requestCode)
+        }
+
+        private fun createOpenWeatherPendingIntent(context: Context, requestCode: Int): PendingIntent {
+            val intent = findLaunchIntentFromPackages(context, WEATHER_PACKAGES)
+                ?: Intent(context, MainActivity::class.java).apply {
+                    putExtra(MainActivity.EXTRA_OPEN_TAB, 1)
+                    flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+                }
+            return wrapActivityIntent(context, intent, requestCode)
+        }
+
+        private fun createOpenBatteryPendingIntent(context: Context, requestCode: Int): PendingIntent {
+            val pm = context.packageManager
+            val candidates = listOf(
+                Intent(Intent.ACTION_POWER_USAGE_SUMMARY),
+                Intent(Settings.ACTION_BATTERY_SAVER_SETTINGS),
+                Intent(Settings.ACTION_SETTINGS)
+            )
+            val chosen = candidates.firstOrNull { it.resolveActivity(pm) != null }
+                ?: Intent(Settings.ACTION_SETTINGS)
+            return wrapActivityIntent(context, chosen, requestCode)
+        }
+
+        private fun createOpenRamPendingIntent(context: Context, requestCode: Int): PendingIntent {
+            val intent = findLaunchIntentFromPackages(context, SYSTEM_MANAGER_PACKAGES)
+                ?: Intent(Settings.ACTION_APPLICATION_SETTINGS)
+            return wrapActivityIntent(context, intent, requestCode)
+        }
+
+        private fun createOpenStoragePendingIntent(context: Context, requestCode: Int): PendingIntent {
+            val pm = context.packageManager
+            val candidates = listOf(
+                Intent(Settings.ACTION_INTERNAL_STORAGE_SETTINGS),
+                Intent(Settings.ACTION_MEMORY_CARD_SETTINGS),
+                Intent(Settings.ACTION_SETTINGS)
+            )
+            val chosen = candidates.firstOrNull { it.resolveActivity(pm) != null }
+                ?: Intent(Settings.ACTION_SETTINGS)
+            return wrapActivityIntent(context, chosen, requestCode)
+        }
+
+        private fun createOpenAboutPhonePendingIntent(context: Context, requestCode: Int): PendingIntent {
+            val intent = Intent(Settings.ACTION_DEVICE_INFO_SETTINGS)
+            return wrapActivityIntent(context, intent, requestCode)
+        }
+
         private fun createBroadcastPendingIntent(
             context: Context,
             actionName: String,
@@ -398,13 +564,7 @@ class GlassWidgetProvider : AppWidgetProvider() {
         ): PendingIntent {
             val launchIntent = context.packageManager.getLaunchIntentForPackage(packageName)
                 ?: Intent(context, MainActivity::class.java)
-            launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            return PendingIntent.getActivity(
-                context,
-                requestCode,
-                launchIntent,
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-            )
+            return wrapActivityIntent(context, launchIntent, requestCode)
         }
     }
 
@@ -416,7 +576,10 @@ class GlassWidgetProvider : AppWidgetProvider() {
         for (appWidgetId in appWidgetIds) {
             updateSingleWidget(context, appWidgetManager, appWidgetId)
         }
-        appWidgetManager.notifyAppWidgetViewDataChanged(appWidgetIds, R.id.lv_messages)
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
+            @Suppress("DEPRECATION")
+            appWidgetManager.notifyAppWidgetViewDataChanged(appWidgetIds, R.id.lv_messages)
+        }
 
         if (WeatherHelper.isCacheStale(context)) {
             val pendingResult = goAsync()
@@ -437,6 +600,7 @@ class GlassWidgetProvider : AppWidgetProvider() {
         super.onReceive(context, intent)
         when (intent.action) {
             ACTION_REFRESH -> {
+                ChatNotificationService.syncActiveNotificationsIfConnected()
                 updateAllWidgets(context)
                 val pendingResult = goAsync()
                 val appCtx = context.applicationContext

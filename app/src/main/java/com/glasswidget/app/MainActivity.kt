@@ -28,6 +28,7 @@ import java.util.Locale
 class MainActivity : AppCompatActivity() {
 
     companion object {
+        const val EXTRA_OPEN_TAB = "extra_open_tab"
         private const val REQ_LOCATION = 1001
         private val OPACITY_LABELS = arrayOf(
             "Siêu trong (25%)",
@@ -106,6 +107,11 @@ class MainActivity : AppCompatActivity() {
         bindViews()
         syncInitialState()
         setupListeners()
+
+        val requestedTab = intent?.getIntExtra(EXTRA_OPEN_TAB, -1) ?: -1
+        if (requestedTab in 0..3) {
+            switchBottomPage(requestedTab)
+        }
 
         if (WeatherHelper.getCached(this) == null) {
             triggerWeatherFetch(showToast = false)
