@@ -3,28 +3,27 @@ package com.glasswidget.app
 import android.content.Context
 
 object WidgetPrefs {
-    private const val PREFS_NAME = "glass_widget_settings_v3"
+    private const val PREFS_NAME = "glass_widget_settings_v4"
 
-    // 0 = Chuẩn Sáng, 1 = Chuẩn Tối, 2 = Liquid Glass
     private const val KEY_THEME_STYLE = "theme_style"
-    private const val KEY_OPACITY_LEVEL = "opacity_level"      // 0..4 (default 2)
-    // 0 = Kiểu mới (Pin, Nhiệt, RAM, Ổ cứng), 1 = Kiểu cổ điển (Chỉ Pin + Nhiệt)
+    private const val KEY_OPACITY_LEVEL = "opacity_level"
     private const val KEY_LAYOUT_STYLE = "layout_style"
 
     private const val KEY_SHOW_SECONDS = "show_seconds"
     private const val KEY_USE_24H = "use_24h"
     private const val KEY_SHOW_WEEK_TAB = "show_week_tab"
-    private const val KEY_WEEK_CALENDAR_MODE = "week_calendar_mode" // true = lịch tuần, false = thời tiết 7 ngày
+    private const val KEY_WEEK_CALENDAR_MODE = "week_calendar_mode"
     private const val KEY_SHOW_SOLAR = "show_solar"
     private const val KEY_SHOW_LUNAR = "show_lunar"
 
-    private const val KEY_STACK_BY_SENDER = "stack_by_sender"  // true = xếp ngăn iOS
+    private const val KEY_STACK_BY_SENDER = "stack_by_sender"
     private const val KEY_CUSTOM_DEVICE_NAME = "custom_device_name"
 
     private const val KEY_WEATHER_CITY = "weather_city"
     private const val KEY_WEATHER_LAT = "weather_lat"
     private const val KEY_WEATHER_LON = "weather_lon"
     private const val KEY_REFRESH_MINUTES = "refresh_minutes"
+    private const val KEY_LAST_APK_URL = "last_apk_url"
 
     private const val DEFAULT_CITY = "TP. Hồ Chí Minh"
     private const val DEFAULT_LAT = 10.8231f
@@ -122,5 +121,12 @@ object WidgetPrefs {
 
     fun setRefreshMinutes(context: Context, mins: Int) {
         prefs(context).edit().putInt(KEY_REFRESH_MINUTES, mins.coerceIn(5, 1440)).apply()
+    }
+
+    fun getLastApkUrl(context: Context): String =
+        prefs(context).getString(KEY_LAST_APK_URL, "")?.trim().orEmpty()
+
+    fun setLastApkUrl(context: Context, url: String) {
+        prefs(context).edit().putString(KEY_LAST_APK_URL, url.trim()).apply()
     }
 }

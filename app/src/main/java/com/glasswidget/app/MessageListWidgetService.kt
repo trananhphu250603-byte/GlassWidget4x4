@@ -49,7 +49,7 @@ private class MessageStackFactory(
         views.setTextViewText(R.id.item_msg_time, timeFmt.format(Date(item.timestamp)))
 
         views.setTextColor(R.id.item_msg_sender, if (isLight) Color.parseColor("#0F172A") else Color.WHITE)
-        views.setTextColor(R.id.item_msg_content, if (isLight) Color.parseColor("#334155") else Color.parseColor("#E6FFFFFF"))
+        views.setTextColor(R.id.item_msg_content, if (isLight) Color.parseColor("#334155") else Color.parseColor("#F0FFFFFF"))
         views.setTextColor(R.id.item_msg_time, if (isLight) Color.parseColor("#64748B") else Color.parseColor("#99FFFFFF"))
 
         if (item.appTag == "ZALO") {
@@ -60,7 +60,6 @@ private class MessageStackFactory(
             views.setInt(R.id.item_msg_badge, "setBackgroundResource", R.drawable.bg_icon_mess)
         }
 
-        // Thẻ xếp ngăn 3 tầng kiểu màn hình khóa iOS khi có >= 2 tin
         if (item.messageCount > 1) {
             views.setViewVisibility(R.id.item_msg_count, View.VISIBLE)
             views.setViewVisibility(R.id.item_msg_stack_hint, View.VISIBLE)
@@ -80,7 +79,6 @@ private class MessageStackFactory(
             )
         }
 
-        // Truyền đầy đủ thông tin để mở popup Xem Trước Ngăn Xếp iOS
         val fillInIntent = Intent().apply {
             putExtra(MessagePreviewActivity.EXTRA_NOTIFICATION_KEY, item.notificationKey)
             putExtra(MessagePreviewActivity.EXTRA_APP_TAG, item.appTag)

@@ -61,14 +61,13 @@ class GlassWidgetProvider : AppWidgetProvider() {
             val secondaryColor = if (isLight) Color.parseColor("#475569") else Color.parseColor("#CCFFFFFF")
             val mutedColor = if (isLight) Color.parseColor("#64748B") else Color.parseColor("#B0FFFFFF")
 
-            // 1. Nền Widget (Chuẩn Sáng / Chuẩn Tối / Liquid Glass)
             views.setInt(
                 R.id.widget_root,
                 "setBackgroundResource",
                 WidgetPrefs.getWidgetBackgroundRes(context)
             )
 
-            // 2. Đồng hồ (24h / 12h + Hiện/Ẩn giây)
+            // Đồng hồ
             val use24 = WidgetPrefs.isUse24Hour(context)
             val showSec = WidgetPrefs.isShowSeconds(context)
             views.setViewVisibility(R.id.clock_group_24, if (use24) View.VISIBLE else View.GONE)
@@ -81,7 +80,7 @@ class GlassWidgetProvider : AppWidgetProvider() {
             views.setTextColor(R.id.clock_hm_12, primaryColor)
             views.setTextColor(R.id.clock_sec_12, secondaryColor)
 
-            // 3. Ngày dương + Ngày âm
+            // Ngày dương + Ngày âm
             val now = Calendar.getInstance()
             val dayOfMonth = now.get(Calendar.DAY_OF_MONTH)
             val month = now.get(Calendar.MONTH) + 1
@@ -115,7 +114,7 @@ class GlassWidgetProvider : AppWidgetProvider() {
             )
             views.setTextColor(R.id.tv_lunar_date, secondaryColor)
 
-            // 4. Thông số hệ thống & Bố cục (Kiểu mới 4 ô vs Kiểu cổ điển 2 ô)
+            // Thông số hệ thống
             val stats = SystemInfoHelper.collect(context)
             views.setTextViewText(R.id.tv_device_model, stats.deviceModel)
             views.setTextColor(R.id.tv_device_model, primaryColor)
@@ -156,7 +155,7 @@ class GlassWidgetProvider : AppWidgetProvider() {
             views.setTextViewText(R.id.tv_storage_free, stats.storageFreeText)
             views.setProgressBar(R.id.pb_storage, 100, stats.storageUsedPct, false)
 
-            // 5. Thanh Dự báo thời tiết
+            // Dự báo thời tiết
             val weather = WeatherHelper.getCached(context)
             views.setInt(
                 R.id.box_weather,
@@ -195,7 +194,7 @@ class GlassWidgetProvider : AppWidgetProvider() {
                 )
             }
 
-            // 6. Tab tuần (Lịch tuần T2->CN HOẶC Thời tiết 7 ngày giống Widget Pro)
+            // Tab tuần
             val showWeekTab = WidgetPrefs.isShowWeekTab(context)
             views.setViewVisibility(R.id.box_week_tab, if (showWeekTab) View.VISIBLE else View.GONE)
 
@@ -243,7 +242,6 @@ class GlassWidgetProvider : AppWidgetProvider() {
                         )
                     }
                 } else {
-                    // Chế độ xem Thời tiết 7 ngày
                     val daily7 = weather?.daily7.orEmpty()
                     for (i in 0 until 7) {
                         views.setTextColor(DAY_DOW_IDS[i], secondaryColor)
@@ -268,7 +266,7 @@ class GlassWidgetProvider : AppWidgetProvider() {
                 }
             }
 
-            // 7. Sự kiện chạm nút trực tiếp trên Widget
+            // Sự kiện chạm nút trực tiếp
             val openSettingsIntent = createOpenMainPendingIntent(context, 300)
             views.setOnClickPendingIntent(R.id.btn_settings, openSettingsIntent)
             views.setOnClickPendingIntent(R.id.box_clock_date, openSettingsIntent)
@@ -295,11 +293,10 @@ class GlassWidgetProvider : AppWidgetProvider() {
                 createOpenAppPendingIntent(context, ChatNotificationService.PKG_ZALO, 202)
             )
 
-            // 8. Ngăn xếp thông báo iOS Lock Screen
+            // Ngăn xếp thông báo + Đếm chính xác Mess/Zalo
             val hasPermission = ChatNotificationService.isPermissionGranted(context)
             val allMessages = MessageStore.getAll(context)
-            val messCount = allMessages.count { it.appTag == "MESS" }
-            val zaloCount = allMessages.count { it.appTag == "ZALO" }
+            val (messCount, zaloCount) = MessageStore.getCounts(context)
             val isStacked = WidgetPrefs.isStackBySender(context)
 
             views.setTextColor(R.id.tv_msg_header, secondaryColor)
@@ -307,7 +304,7 @@ class GlassWidgetProvider : AppWidgetProvider() {
             views.setTextViewText(R.id.badge_zalo_count, "Zalo $zaloCount")
             views.setTextViewText(
                 R.id.tv_msg_header,
-                if (isStacked) "NGĂN XẾP THÔNG BÁO" else "TẤT CẢ TIN NHẮN"
+                if (isStacked) "NGĂN XẾP" else "TẤT CẢ TIN"
             )
             views.setTextViewText(
                 R.id.btn_expand_toggle,
@@ -322,7 +319,6 @@ class GlassWidgetProvider : AppWidgetProvider() {
             views.setRemoteAdapter(R.id.lv_messages, serviceIntent)
             views.setEmptyView(R.id.lv_messages, R.id.tv_empty_state)
 
-            // Template mở Popup Xem Trước Ngăn Xếp iOS khi chạm vào bất kỳ thẻ tin nào
             val previewIntent = Intent(context, MessagePreviewActivity::class.java)
             val mutableFlag = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 PendingIntent.FLAG_MUTABLE

@@ -14,27 +14,27 @@
         android:background="@drawable/bg_ios_stack_dark"
         android:gravity="top"
         android:orientation="horizontal"
-        android:paddingStart="9dp"
-        android:paddingTop="6dp"
-        android:paddingEnd="9dp"
-        android:paddingBottom="13dp">
+        android:paddingStart="10dp"
+        android:paddingTop="7dp"
+        android:paddingEnd="10dp"
+        android:paddingBottom="14dp">
 
         <TextView
             android:id="@+id/item_msg_badge"
-            android:layout_width="22dp"
-            android:layout_height="22dp"
+            android:layout_width="25dp"
+            android:layout_height="25dp"
             android:layout_marginTop="1dp"
             android:background="@drawable/bg_icon_mess"
             android:gravity="center"
             android:text="M"
             android:textColor="#FFFFFF"
-            android:textSize="11sp"
+            android:textSize="12sp"
             android:textStyle="bold" />
 
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
+            android:layout_marginStart="9dp"
             android:layout_weight="1"
             android:orientation="vertical">
 
@@ -53,7 +53,7 @@
                     android:maxLines="1"
                     android:text="Người gửi"
                     android:textColor="#FFFFFF"
-                    android:textSize="11sp"
+                    android:textSize="12sp"
                     android:textStyle="bold" />
 
                 <TextView
@@ -68,7 +68,7 @@
                     android:paddingBottom="1dp"
                     android:text="3 thông báo"
                     android:textColor="#09111C"
-                    android:textSize="8.5sp"
+                    android:textSize="9sp"
                     android:textStyle="bold"
                     android:visibility="gone" />
 
@@ -79,7 +79,7 @@
                     android:layout_marginStart="5dp"
                     android:text="19:56"
                     android:textColor="#99FFFFFF"
-                    android:textSize="9sp" />
+                    android:textSize="9.5sp" />
             </LinearLayout>
 
             <TextView
@@ -90,8 +90,8 @@
                 android:ellipsize="end"
                 android:maxLines="2"
                 android:text="Nội dung tin nhắn mới nhất..."
-                android:textColor="#E6FFFFFF"
-                android:textSize="10.5sp" />
+                android:textColor="#F0FFFFFF"
+                android:textSize="11.5sp" />
 
             <TextView
                 android:id="@+id/item_msg_stack_hint"
@@ -100,7 +100,7 @@
                 android:layout_marginTop="2dp"
                 android:text="Chạm để xem trước toàn bộ ngăn xếp • Mở chat"
                 android:textColor="#38BDF8"
-                android:textSize="8.5sp"
+                android:textSize="9sp"
                 android:textStyle="bold"
                 android:visibility="gone" />
         </LinearLayout>

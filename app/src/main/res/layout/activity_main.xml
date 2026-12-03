@@ -4,7 +4,7 @@
     android:layout_height="match_parent"
     android:background="@color/bg_dark">
 
-    <!-- HEADER + LIVE WIDGET PREVIEW (Cố định phía trên giống Widget Pro) -->
+    <!-- HEADER + LIVE WIDGET PREVIEW -->
     <LinearLayout
         android:id="@+id/top_header_container"
         android:layout_width="match_parent"
@@ -16,7 +16,6 @@
         android:paddingEnd="16dp"
         android:paddingBottom="8dp">
 
-        <!-- Tiêu đề Widget Pro + Badges VI & v3.0 -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -67,13 +66,13 @@
                 android:paddingTop="5dp"
                 android:paddingEnd="10dp"
                 android:paddingBottom="5dp"
-                android:text="v3.0"
-                android:textColor="#818CF8"
+                android:text="v4.0"
+                android:textColor="#4ADE80"
                 android:textSize="11.5sp"
                 android:textStyle="bold" />
         </LinearLayout>
 
-        <!-- Thanh 3 nút chọn giao diện: Chuẩn · Sáng | Chuẩn · Tối | Liquid Glass -->
+        <!-- Thanh 3 chế độ giao diện -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -117,7 +116,7 @@
                 android:textStyle="bold" />
         </LinearLayout>
 
-        <!-- KHUNG XEM TRƯỚC TRỰC TIẾP (LIVE PREVIEW CARD) -->
+        <!-- KHUNG XEM TRƯỚC TRỰC TIẾP -->
         <LinearLayout
             android:id="@+id/preview_widget_box"
             android:layout_width="match_parent"
@@ -191,7 +190,7 @@
         </LinearLayout>
     </LinearLayout>
 
-    <!-- NỘI DUNG CÁC TAB Ở GIỮA -->
+    <!-- NỘI DUNG CÁC TAB -->
     <ScrollView
         android:id="@+id/main_scroll"
         android:layout_width="match_parent"
@@ -208,7 +207,7 @@
             android:layout_height="wrap_content"
             android:orientation="vertical">
 
-            <!-- ==================== PAGE 1: TÙY CHỈNH (Mặc định) ==================== -->
+            <!-- ==================== PAGE 1: TÙY CHỈNH ==================== -->
             <LinearLayout
                 android:id="@+id/page_customize"
                 android:layout_width="match_parent"
@@ -216,7 +215,6 @@
                 android:orientation="vertical"
                 android:visibility="visible">
 
-                <!-- 4 Thẻ chọn phong cách bố cục giống ảnh 1 -->
                 <LinearLayout
                     android:id="@+id/card_style_system"
                     android:layout_width="match_parent"
@@ -237,7 +235,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="3dp"
-                        android:text="Pin, nhiệt độ máy, RAM, ổ cứng cập nhật realtime + ngăn xếp Mess/Zalo"
+                        android:text="Pin, nhiệt độ máy, RAM, ổ cứng siêu gọn + khung ngăn xếp Mess/Zalo lớn"
                         android:textColor="#99FFFFFF"
                         android:textSize="12sp" />
                 </LinearLayout>
@@ -263,12 +261,12 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="3dp"
-                        android:text="Thời tiết kèm pin và nhiệt độ máy (ẩn hàng RAM/Ổ cứng cho thoáng)"
+                        android:text="Chỉ hiện Pin &amp; Nhiệt độ, mở rộng tối đa diện tích khung tin nhắn"
                         android:textColor="#99FFFFFF"
                         android:textSize="12sp" />
                 </LinearLayout>
 
-                <!-- Thẻ ĐỒNG HỒ (Giống ảnh 2) -->
+                <!-- ĐỒNG HỒ -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -330,7 +328,7 @@
                     </LinearLayout>
                 </LinearLayout>
 
-                <!-- Thẻ TAB TUẦN (Giống ảnh 4) -->
+                <!-- TAB TUẦN -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -392,7 +390,7 @@
                     </LinearLayout>
                 </LinearLayout>
 
-                <!-- Thẻ NGÀY & LỊCH + LIQUID GLASS + TÊN MÁY (Giống ảnh 5) -->
+                <!-- NGÀY & LỊCH + LIQUID GLASS -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -523,7 +521,7 @@
                 </LinearLayout>
             </LinearLayout>
 
-            <!-- ==================== PAGE 2: THỜI TIẾT & VỊ TRÍ (Giống ảnh 3) ==================== -->
+            <!-- ==================== PAGE 2: THỜI TIẾT & VỊ TRÍ ==================== -->
             <LinearLayout
                 android:id="@+id/page_weather"
                 android:layout_width="match_parent"
@@ -622,7 +620,6 @@
                             android:textSize="12.5sp" />
                     </LinearLayout>
 
-                    <!-- Chu kỳ làm mới thời tiết giống ảnh 3 -->
                     <TextView
                         android:id="@+id/tv_refresh_interval_label"
                         android:layout_width="wrap_content"
@@ -784,7 +781,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="2dp"
-                                android:text="Gom các tin nhắn thành thẻ xếp lớp 3 tầng. Chạm vào thẻ trên Widget để mở bảng xem trước toàn bộ tin trước khi vào chat."
+                                android:text="Gom các tin nhắn của từng người thành thẻ 3 tầng. Chạm vào thẻ trên Widget để mở bảng xem trước toàn bộ tin trước khi vào chat."
                                 android:textColor="#99FFFFFF"
                                 android:textSize="11.5sp" />
                         </LinearLayout>
@@ -822,7 +819,7 @@
                 </LinearLayout>
             </LinearLayout>
 
-            <!-- ==================== PAGE 4: BẢN QUYỀN & THÊM WIDGET ==================== -->
+            <!-- ==================== PAGE 4: BẢN QUYỀN & CẬP NHẬT APK ==================== -->
             <LinearLayout
                 android:id="@+id/page_permissions"
                 android:layout_width="match_parent"
@@ -830,6 +827,7 @@
                 android:orientation="vertical"
                 android:visibility="gone">
 
+                <!-- Khối Quyền & Ghim Widget -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -840,7 +838,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="TRẠNG THÁI CẤP QUYỀN"
+                        android:text="TRẠNG THÁI CẤP QUYỀN &amp; GHIM WIDGET"
                         android:textColor="#80FFFFFF"
                         android:textSize="11sp"
                         android:textStyle="bold" />
@@ -870,32 +868,106 @@
                     <Button
                         android:id="@+id/btn_battery_settings"
                         android:layout_width="match_parent"
-                        android:layout_height="44dp"
+                        android:layout_height="42dp"
                         android:layout_marginTop="8dp"
                         android:background="@drawable/bg_btn_secondary"
                         android:text="2. Tắt giới hạn pin (Không giới hạn pin)"
                         android:textAllCaps="false"
                         android:textColor="#FFFFFF"
-                        android:textSize="13sp" />
+                        android:textSize="12.5sp" />
 
                     <Button
                         android:id="@+id/btn_pin_widget"
                         android:layout_width="match_parent"
-                        android:layout_height="46dp"
-                        android:layout_marginTop="10dp"
+                        android:layout_height="44dp"
+                        android:layout_marginTop="8dp"
                         android:background="@drawable/bg_btn_primary"
                         android:text="3. Ghim Widget Pro 4x4 ra màn hình chính"
                         android:textAllCaps="false"
                         android:textColor="#FFFFFF"
-                        android:textSize="13.5sp"
+                        android:textSize="13sp"
                         android:textStyle="bold" />
+                </LinearLayout>
+
+                <!-- Khối Cập nhật trực tiếp qua APK (Không cần xóa app cũ) -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:background="@drawable/bg_pro_card"
+                    android:orientation="vertical"
+                    android:padding="14dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="CẬP NHẬT TRỰC TIẾP QUA FILE APK (V4.0)"
+                        android:textColor="#4ADE80"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tv_update_status"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:text="App đã ký khóa cố định: từ bản v4.0 trở đi cài đè trực tiếp không cần gỡ bản cũ. Bạn cũng có thể chọn file .apk hoặc dán link tải thẳng bên dưới:"
+                        android:textColor="#B8FFFFFF"
+                        android:textSize="12sp" />
+
+                    <Button
+                        android:id="@+id/btn_pick_local_apk"
+                        android:layout_width="match_parent"
+                        android:layout_height="44dp"
+                        android:layout_marginTop="10dp"
+                        android:background="@drawable/bg_btn_primary"
+                        android:text="Chọn file .APK trong máy để cài đè ngay"
+                        android:textAllCaps="false"
+                        android:textColor="#FFFFFF"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:orientation="horizontal">
+
+                        <EditText
+                            android:id="@+id/et_apk_url"
+                            android:layout_width="0dp"
+                            android:layout_height="42dp"
+                            android:layout_weight="1"
+                            android:background="@drawable/bg_input_dark"
+                            android:hint="Dán link tải thẳng .apk (GitHub/Catbox)"
+                            android:inputType="textUri"
+                            android:paddingStart="12dp"
+                            android:paddingEnd="12dp"
+                            android:textColor="#FFFFFF"
+                            android:textColorHint="#66FFFFFF"
+                            android:textSize="12sp" />
+
+                        <Button
+                            android:id="@+id/btn_download_install_apk"
+                            android:layout_width="wrap_content"
+                            android:layout_height="42dp"
+                            android:layout_marginStart="8dp"
+                            android:background="@drawable/bg_btn_secondary"
+                            android:paddingStart="14dp"
+                            android:paddingEnd="14dp"
+                            android:text="Tải &amp; Cài"
+                            android:textAllCaps="false"
+                            android:textColor="#4ADE80"
+                            android:textSize="12.5sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
                 </LinearLayout>
             </LinearLayout>
 
         </LinearLayout>
     </ScrollView>
 
-    <!-- THANH ĐIỀU HƯỚNG DƯỚI CÙNG (BOTTOM NAV GIỐNG WIDGET PRO) -->
+    <!-- THANH ĐIỀU HƯỚNG DƯỚI CÙNG -->
     <LinearLayout
         android:id="@+id/bottom_nav_bar"
         android:layout_width="match_parent"
@@ -921,14 +993,14 @@
             <ImageView
                 android:layout_width="20dp"
                 android:layout_height="20dp"
-                android:contentDescription="Bản quyền"
-                android:src="@drawable/ic_nav_shield" />
+                android:contentDescription="Cập nhật"
+                android:src="@drawable/ic_nav_update" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
-                android:text="Bản quyền"
+                android:text="Cập nhật"
                 android:textColor="#CBD5E1"
                 android:textSize="10sp" />
         </LinearLayout>

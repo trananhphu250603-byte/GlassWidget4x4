@@ -96,19 +96,16 @@ class MessagePreviewActivity : AppCompatActivity() {
             }
         }
 
-        // Chạm ra vùng tối bên ngoài hoặc nút X để đóng xem trước
         findViewById<LinearLayout>(R.id.preview_backdrop).setOnClickListener { finish() }
-        findViewById<LinearLayout>(R.id.preview_card).setOnClickListener { /* chặn đóng nhầm */ }
+        findViewById<LinearLayout>(R.id.preview_card).setOnClickListener { }
         findViewById<TextView>(R.id.btn_preview_close).setOnClickListener { finish() }
 
-        // Nút xóa riêng ngăn xếp người gửi này
         findViewById<Button>(R.id.btn_preview_dismiss).setOnClickListener {
             MessageStore.removeThread(this, appTag, sender)
             GlassWidgetProvider.updateAllWidgets(this)
             finish()
         }
 
-        // Nút mở thẳng vào đoạn chat Messenger / Zalo
         findViewById<Button>(R.id.btn_preview_open_app).setOnClickListener {
             val directIntent = MessageStore.getContentIntent(key)
             if (directIntent != null) {

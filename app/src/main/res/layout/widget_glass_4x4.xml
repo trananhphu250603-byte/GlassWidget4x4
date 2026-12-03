@@ -5,9 +5,9 @@
     android:layout_height="match_parent"
     android:background="@drawable/bg_widget_glass_2"
     android:orientation="vertical"
-    android:padding="10dp">
+    android:padding="8dp">
 
-    <!-- ==================== HÀNG 1: ĐỒNG HỒ + THÔNG SỐ HỆ THỐNG ==================== -->
+    <!-- ==================== HÀNG 1: ĐỒNG HỒ + 4 THÔNG SỐ SIÊU GỌN ==================== -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -19,9 +19,9 @@
             android:id="@+id/box_clock_date"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_weight="1.02"
+            android:layout_weight="0.96"
             android:orientation="vertical"
-            android:paddingEnd="5dp">
+            android:paddingEnd="4dp">
 
             <!-- Đồng hồ 24h -->
             <LinearLayout
@@ -40,7 +40,7 @@
                     android:format24Hour="HH:mm"
                     android:includeFontPadding="false"
                     android:textColor="#FFFFFF"
-                    android:textSize="33sp"
+                    android:textSize="28sp"
                     android:textStyle="bold" />
 
                 <TextClock
@@ -48,13 +48,13 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="2dp"
-                    android:layout_marginBottom="4dp"
+                    android:layout_marginBottom="3dp"
                     android:fontFamily="sans-serif-medium"
                     android:format12Hour="ss"
                     android:format24Hour="ss"
                     android:includeFontPadding="false"
                     android:textColor="#CCFFFFFF"
-                    android:textSize="13sp"
+                    android:textSize="11.5sp"
                     android:textStyle="bold" />
             </LinearLayout>
 
@@ -76,7 +76,7 @@
                     android:format24Hour="hh:mm"
                     android:includeFontPadding="false"
                     android:textColor="#FFFFFF"
-                    android:textSize="33sp"
+                    android:textSize="28sp"
                     android:textStyle="bold" />
 
                 <TextClock
@@ -84,13 +84,13 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="2dp"
-                    android:layout_marginBottom="4dp"
+                    android:layout_marginBottom="3dp"
                     android:fontFamily="sans-serif-medium"
                     android:format12Hour="ss"
                     android:format24Hour="ss"
                     android:includeFontPadding="false"
                     android:textColor="#CCFFFFFF"
-                    android:textSize="13sp"
+                    android:textSize="11.5sp"
                     android:textStyle="bold" />
             </LinearLayout>
 
@@ -98,12 +98,13 @@
                 android:id="@+id/tv_solar_date"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
+                android:layout_marginTop="1dp"
                 android:ellipsize="end"
+                android:includeFontPadding="false"
                 android:maxLines="1"
                 android:text="Thứ Sáu, 4 tháng 12"
                 android:textColor="#FFFFFF"
-                android:textSize="11.5sp"
+                android:textSize="10.5sp"
                 android:textStyle="bold" />
 
             <TextView
@@ -112,17 +113,18 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="1dp"
                 android:ellipsize="end"
+                android:includeFontPadding="false"
                 android:maxLines="1"
                 android:text="Âm lịch: 26 tháng 10"
                 android:textColor="#CCFFFFFF"
-                android:textSize="10.5sp" />
+                android:textSize="9.5sp" />
         </LinearLayout>
 
-        <!-- CỘT PHẢI: TÊN MÁY + NÚT CÀI ĐẶT + LÀM MỚI + 4 Ô THÔNG SỐ -->
+        <!-- CỘT PHẢI: TÊN MÁY + CÀI ĐẶT + LÀM MỚI + 4 THẺ GỌN -->
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_weight="1.18"
+            android:layout_weight="1.24"
             android:orientation="vertical">
 
             <LinearLayout
@@ -130,11 +132,11 @@
                 android:layout_height="wrap_content"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
-                android:paddingBottom="3dp">
+                android:paddingBottom="2dp">
 
                 <ImageView
-                    android:layout_width="6dp"
-                    android:layout_height="6dp"
+                    android:layout_width="5dp"
+                    android:layout_height="5dp"
                     android:contentDescription="online"
                     android:src="@drawable/bg_dot_online" />
 
@@ -145,33 +147,34 @@
                     android:layout_marginStart="4dp"
                     android:layout_weight="1"
                     android:ellipsize="end"
+                    android:includeFontPadding="false"
                     android:maxLines="1"
                     android:text="ANDROID"
                     android:textColor="#FFFFFF"
-                    android:textSize="10.5sp"
+                    android:textSize="9.5sp"
                     android:textStyle="bold" />
 
                 <ImageView
                     android:id="@+id/btn_settings"
-                    android:layout_width="21dp"
-                    android:layout_height="21dp"
-                    android:layout_marginEnd="4dp"
+                    android:layout_width="18dp"
+                    android:layout_height="18dp"
+                    android:layout_marginEnd="3dp"
                     android:background="@drawable/bg_refresh_btn"
                     android:contentDescription="Cài đặt"
-                    android:padding="4dp"
+                    android:padding="3.5dp"
                     android:src="@drawable/ic_settings" />
 
                 <ImageView
                     android:id="@+id/btn_refresh"
-                    android:layout_width="21dp"
-                    android:layout_height="21dp"
+                    android:layout_width="18dp"
+                    android:layout_height="18dp"
                     android:background="@drawable/bg_refresh_btn"
                     android:contentDescription="Làm mới"
-                    android:padding="4dp"
+                    android:padding="3.5dp"
                     android:src="@drawable/ic_refresh" />
             </LinearLayout>
 
-            <!-- Hàng 1: PIN + NHIỆT ĐỘ -->
+            <!-- Hàng 1: PIN + NHIỆT ĐỘ (siêu gọn) -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -182,11 +185,14 @@
                     android:id="@+id/card_battery"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginEnd="3dp"
+                    android:layout_marginEnd="2.5dp"
                     android:layout_weight="1"
                     android:background="@drawable/bg_stat_card"
                     android:orientation="vertical"
-                    android:padding="5dp">
+                    android:paddingStart="5dp"
+                    android:paddingTop="3dp"
+                    android:paddingEnd="5dp"
+                    android:paddingBottom="3.5dp">
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -195,8 +201,8 @@
                         android:orientation="horizontal">
 
                         <ImageView
-                            android:layout_width="10dp"
-                            android:layout_height="10dp"
+                            android:layout_width="8.5dp"
+                            android:layout_height="8.5dp"
                             android:contentDescription="pin"
                             android:src="@drawable/ic_battery" />
 
@@ -206,15 +212,16 @@
                             android:layout_height="wrap_content"
                             android:layout_marginStart="2dp"
                             android:layout_weight="1"
+                            android:includeFontPadding="false"
                             android:text="PIN"
                             android:textColor="#D9FFFFFF"
-                            android:textSize="8sp"
+                            android:textSize="7sp"
                             android:textStyle="bold" />
 
                         <ImageView
                             android:id="@+id/iv_charging"
-                            android:layout_width="9dp"
-                            android:layout_height="9dp"
+                            android:layout_width="8dp"
+                            android:layout_height="8dp"
                             android:contentDescription="sạc"
                             android:src="@drawable/ic_bolt"
                             android:visibility="gone" />
@@ -231,9 +238,10 @@
                             android:id="@+id/tv_battery_pct"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
+                            android:includeFontPadding="false"
                             android:text="100%"
                             android:textColor="#FFFFFF"
-                            android:textSize="9sp"
+                            android:textSize="8.5sp"
                             android:textStyle="bold" />
 
                         <TextView
@@ -243,18 +251,19 @@
                             android:layout_weight="1"
                             android:ellipsize="end"
                             android:gravity="end"
+                            android:includeFontPadding="false"
                             android:maxLines="1"
                             android:text="Đang sạc"
                             android:textColor="#B0FFFFFF"
-                            android:textSize="7sp" />
+                            android:textSize="6.5sp" />
                     </LinearLayout>
 
                     <ProgressBar
                         android:id="@+id/pb_battery"
                         style="@android:style/Widget.ProgressBar.Horizontal"
                         android:layout_width="match_parent"
-                        android:layout_height="2.5dp"
-                        android:layout_marginTop="2dp"
+                        android:layout_height="2dp"
+                        android:layout_marginTop="1.5dp"
                         android:max="100"
                         android:progress="100"
                         android:progressDrawable="@drawable/progress_green" />
@@ -264,11 +273,14 @@
                     android:id="@+id/card_temp"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="3dp"
+                    android:layout_marginStart="2.5dp"
                     android:layout_weight="1"
                     android:background="@drawable/bg_stat_card"
                     android:orientation="vertical"
-                    android:padding="5dp">
+                    android:paddingStart="5dp"
+                    android:paddingTop="3dp"
+                    android:paddingEnd="5dp"
+                    android:paddingBottom="3.5dp">
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -277,8 +289,8 @@
                         android:orientation="horizontal">
 
                         <ImageView
-                            android:layout_width="10dp"
-                            android:layout_height="10dp"
+                            android:layout_width="8.5dp"
+                            android:layout_height="8.5dp"
                             android:contentDescription="nhiệt độ"
                             android:src="@drawable/ic_thermometer" />
 
@@ -288,10 +300,11 @@
                             android:layout_height="wrap_content"
                             android:layout_marginStart="2dp"
                             android:ellipsize="end"
+                            android:includeFontPadding="false"
                             android:maxLines="1"
                             android:text="NHIỆT ĐỘ"
                             android:textColor="#D9FFFFFF"
-                            android:textSize="8sp"
+                            android:textSize="7sp"
                             android:textStyle="bold" />
                     </LinearLayout>
 
@@ -306,9 +319,10 @@
                             android:id="@+id/tv_temp_val"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
+                            android:includeFontPadding="false"
                             android:text="36.0°C"
                             android:textColor="#FFFFFF"
-                            android:textSize="9sp"
+                            android:textSize="8.5sp"
                             android:textStyle="bold" />
 
                         <TextView
@@ -317,30 +331,31 @@
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:gravity="end"
+                            android:includeFontPadding="false"
                             android:maxLines="1"
                             android:text="Ấm"
                             android:textColor="#B0FFFFFF"
-                            android:textSize="7sp" />
+                            android:textSize="6.5sp" />
                     </LinearLayout>
 
                     <ProgressBar
                         android:id="@+id/pb_temp"
                         style="@android:style/Widget.ProgressBar.Horizontal"
                         android:layout_width="match_parent"
-                        android:layout_height="2.5dp"
-                        android:layout_marginTop="2dp"
+                        android:layout_height="2dp"
+                        android:layout_marginTop="1.5dp"
                         android:max="100"
                         android:progress="60"
                         android:progressDrawable="@drawable/progress_orange" />
                 </LinearLayout>
             </LinearLayout>
 
-            <!-- Hàng 2: RAM + Ổ CỨNG -->
+            <!-- Hàng 2: RAM + Ổ CỨNG (siêu gọn) -->
             <LinearLayout
                 android:id="@+id/row_ram_storage"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="3dp"
+                android:layout_marginTop="2.5dp"
                 android:baselineAligned="false"
                 android:orientation="horizontal">
 
@@ -348,11 +363,14 @@
                     android:id="@+id/card_ram"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginEnd="3dp"
+                    android:layout_marginEnd="2.5dp"
                     android:layout_weight="1"
                     android:background="@drawable/bg_stat_card"
                     android:orientation="vertical"
-                    android:padding="5dp">
+                    android:paddingStart="5dp"
+                    android:paddingTop="3dp"
+                    android:paddingEnd="5dp"
+                    android:paddingBottom="3.5dp">
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -361,8 +379,8 @@
                         android:orientation="horizontal">
 
                         <ImageView
-                            android:layout_width="10dp"
-                            android:layout_height="10dp"
+                            android:layout_width="8.5dp"
+                            android:layout_height="8.5dp"
                             android:contentDescription="ram"
                             android:src="@drawable/ic_ram" />
 
@@ -371,9 +389,10 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginStart="2dp"
+                            android:includeFontPadding="false"
                             android:text="RAM"
                             android:textColor="#D9FFFFFF"
-                            android:textSize="8sp"
+                            android:textSize="7sp"
                             android:textStyle="bold" />
                     </LinearLayout>
 
@@ -388,9 +407,10 @@
                             android:id="@+id/tv_ram_pct"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
+                            android:includeFontPadding="false"
                             android:text="66%"
                             android:textColor="#FFFFFF"
-                            android:textSize="9sp"
+                            android:textSize="8.5sp"
                             android:textStyle="bold" />
 
                         <TextView
@@ -400,18 +420,19 @@
                             android:layout_weight="1"
                             android:ellipsize="end"
                             android:gravity="end"
+                            android:includeFontPadding="false"
                             android:maxLines="1"
                             android:text="8.0/12G"
                             android:textColor="#B0FFFFFF"
-                            android:textSize="7sp" />
+                            android:textSize="6.5sp" />
                     </LinearLayout>
 
                     <ProgressBar
                         android:id="@+id/pb_ram"
                         style="@android:style/Widget.ProgressBar.Horizontal"
                         android:layout_width="match_parent"
-                        android:layout_height="2.5dp"
-                        android:layout_marginTop="2dp"
+                        android:layout_height="2dp"
+                        android:layout_marginTop="1.5dp"
                         android:max="100"
                         android:progress="66"
                         android:progressDrawable="@drawable/progress_purple" />
@@ -421,11 +442,14 @@
                     android:id="@+id/card_storage"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="3dp"
+                    android:layout_marginStart="2.5dp"
                     android:layout_weight="1"
                     android:background="@drawable/bg_stat_card"
                     android:orientation="vertical"
-                    android:padding="5dp">
+                    android:paddingStart="5dp"
+                    android:paddingTop="3dp"
+                    android:paddingEnd="5dp"
+                    android:paddingBottom="3.5dp">
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -434,8 +458,8 @@
                         android:orientation="horizontal">
 
                         <ImageView
-                            android:layout_width="10dp"
-                            android:layout_height="10dp"
+                            android:layout_width="8.5dp"
+                            android:layout_height="8.5dp"
                             android:contentDescription="ổ cứng"
                             android:src="@drawable/ic_storage" />
 
@@ -445,10 +469,11 @@
                             android:layout_height="wrap_content"
                             android:layout_marginStart="2dp"
                             android:ellipsize="end"
+                            android:includeFontPadding="false"
                             android:maxLines="1"
                             android:text="Ổ CỨNG"
                             android:textColor="#D9FFFFFF"
-                            android:textSize="8sp"
+                            android:textSize="7sp"
                             android:textStyle="bold" />
                     </LinearLayout>
 
@@ -463,9 +488,10 @@
                             android:id="@+id/tv_storage_pct"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
+                            android:includeFontPadding="false"
                             android:text="42%"
                             android:textColor="#FFFFFF"
-                            android:textSize="9sp"
+                            android:textSize="8.5sp"
                             android:textStyle="bold" />
 
                         <TextView
@@ -475,18 +501,19 @@
                             android:layout_weight="1"
                             android:ellipsize="end"
                             android:gravity="end"
+                            android:includeFontPadding="false"
                             android:maxLines="1"
                             android:text="120G trống"
                             android:textColor="#B0FFFFFF"
-                            android:textSize="7sp" />
+                            android:textSize="6.5sp" />
                     </LinearLayout>
 
                     <ProgressBar
                         android:id="@+id/pb_storage"
                         style="@android:style/Widget.ProgressBar.Horizontal"
                         android:layout_width="match_parent"
-                        android:layout_height="2.5dp"
-                        android:layout_marginTop="2dp"
+                        android:layout_height="2dp"
+                        android:layout_marginTop="1.5dp"
                         android:max="100"
                         android:progress="42"
                         android:progressDrawable="@drawable/progress_cyan" />
@@ -495,24 +522,24 @@
         </LinearLayout>
     </LinearLayout>
 
-    <!-- ==================== HÀNG 2: THANH DỰ BÁO THỜI TIẾT ==================== -->
+    <!-- ==================== HÀNG 2: THANH THỜI TIẾT GỌN ==================== -->
     <LinearLayout
         android:id="@+id/box_weather"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
+        android:layout_marginTop="4dp"
         android:background="@drawable/bg_weather_bar"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingStart="8dp"
-        android:paddingTop="5dp"
-        android:paddingEnd="8dp"
-        android:paddingBottom="5dp">
+        android:paddingStart="7dp"
+        android:paddingTop="3.5dp"
+        android:paddingEnd="7dp"
+        android:paddingBottom="3.5dp">
 
         <ImageView
             android:id="@+id/iv_weather_icon"
-            android:layout_width="20dp"
-            android:layout_height="20dp"
+            android:layout_width="17dp"
+            android:layout_height="17dp"
             android:contentDescription="thời tiết"
             android:src="@drawable/ic_weather_partly" />
 
@@ -520,16 +547,17 @@
             android:id="@+id/tv_weather_temp"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="5dp"
+            android:layout_marginStart="4dp"
+            android:includeFontPadding="false"
             android:text="--°C"
             android:textColor="#FFFFFF"
-            android:textSize="13sp"
+            android:textSize="11.5sp"
             android:textStyle="bold" />
 
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="6dp"
+            android:layout_marginStart="5dp"
             android:layout_weight="1"
             android:orientation="vertical">
 
@@ -538,30 +566,33 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
+                android:includeFontPadding="false"
                 android:maxLines="1"
                 android:text="TP.HCM • Chạm làm mới"
                 android:textColor="#F0FFFFFF"
-                android:textSize="9.5sp"
+                android:textSize="8.5sp"
                 android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/tv_weather_forecast"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="1dp"
                 android:ellipsize="end"
+                android:includeFontPadding="false"
                 android:maxLines="1"
                 android:text="Hôm nay --/--° • Mưa --%"
                 android:textColor="#B8FFFFFF"
-                android:textSize="8.5sp" />
+                android:textSize="7.5sp" />
         </LinearLayout>
     </LinearLayout>
 
-    <!-- ==================== HÀNG 3: TAB TUẦN (LỊCH TUẦN HOẶC THỜI TIẾT 7 NGÀY) ==================== -->
+    <!-- ==================== HÀNG 3: TAB TUẦN GỌN ==================== -->
     <LinearLayout
         android:id="@+id/box_week_tab"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="5dp"
+        android:layout_marginTop="3.5dp"
         android:baselineAligned="false"
         android:gravity="center"
         android:orientation="horizontal">
@@ -573,34 +604,37 @@
             android:layout_weight="1"
             android:gravity="center"
             android:orientation="vertical"
-            android:paddingTop="3dp"
-            android:paddingBottom="3dp">
+            android:paddingTop="1.5dp"
+            android:paddingBottom="1.5dp">
 
             <TextView
                 android:id="@+id/day_dow_0"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:includeFontPadding="false"
                 android:text="T2"
                 android:textColor="#CCFFFFFF"
-                android:textSize="9.5sp"
+                android:textSize="8.5sp"
                 android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/day_solar_0"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:includeFontPadding="false"
                 android:text="1"
                 android:textColor="#FFFFFF"
-                android:textSize="13.5sp"
+                android:textSize="11.5sp"
                 android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/day_lunar_0"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:includeFontPadding="false"
                 android:text="20"
                 android:textColor="#B0FFFFFF"
-                android:textSize="8.5sp" />
+                android:textSize="7.5sp" />
         </LinearLayout>
         <LinearLayout
             android:id="@+id/day_col_1"
@@ -609,34 +643,37 @@
             android:layout_weight="1"
             android:gravity="center"
             android:orientation="vertical"
-            android:paddingTop="3dp"
-            android:paddingBottom="3dp">
+            android:paddingTop="1.5dp"
+            android:paddingBottom="1.5dp">
 
             <TextView
                 android:id="@+id/day_dow_1"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:includeFontPadding="false"
                 android:text="T3"
                 android:textColor="#CCFFFFFF"
-                android:textSize="9.5sp"
+                android:textSize="8.5sp"
                 android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/day_solar_1"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:includeFontPadding="false"
                 android:text="2"
                 android:textColor="#FFFFFF"
-                android:textSize="13.5sp"
+                android:textSize="11.5sp"
                 android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/day_lunar_1"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:includeFontPadding="false"
                 android:text="21"
                 android:textColor="#B0FFFFFF"
-                android:textSize="8.5sp" />
+                android:textSize="7.5sp" />
         </LinearLayout>
         <LinearLayout
             android:id="@+id/day_col_2"
@@ -645,34 +682,37 @@
             android:layout_weight="1"
             android:gravity="center"
             android:orientation="vertical"
-            android:paddingTop="3dp"
-            android:paddingBottom="3dp">
+            android:paddingTop="1.5dp"
+            android:paddingBottom="1.5dp">
 
             <TextView
                 android:id="@+id/day_dow_2"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:includeFontPadding="false"
                 android:text="T4"
                 android:textColor="#CCFFFFFF"
-                android:textSize="9.5sp"
+                android:textSize="8.5sp"
                 android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/day_solar_2"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:includeFontPadding="false"
                 android:text="3"
                 android:textColor="#FFFFFF"
-                android:textSize="13.5sp"
+                android:textSize="11.5sp"
                 android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/day_lunar_2"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:includeFontPadding="false"
                 android:text="22"
                 android:textColor="#B0FFFFFF"
-                android:textSize="8.5sp" />
+                android:textSize="7.5sp" />
         </LinearLayout>
         <LinearLayout
             android:id="@+id/day_col_3"
@@ -681,34 +721,37 @@
             android:layout_weight="1"
             android:gravity="center"
             android:orientation="vertical"
-            android:paddingTop="3dp"
-            android:paddingBottom="3dp">
+            android:paddingTop="1.5dp"
+            android:paddingBottom="1.5dp">
 
             <TextView
                 android:id="@+id/day_dow_3"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:includeFontPadding="false"
                 android:text="T5"
                 android:textColor="#CCFFFFFF"
-                android:textSize="9.5sp"
+                android:textSize="8.5sp"
                 android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/day_solar_3"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:includeFontPadding="false"
                 android:text="4"
                 android:textColor="#FFFFFF"
-                android:textSize="13.5sp"
+                android:textSize="11.5sp"
                 android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/day_lunar_3"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:includeFontPadding="false"
                 android:text="23"
                 android:textColor="#B0FFFFFF"
-                android:textSize="8.5sp" />
+                android:textSize="7.5sp" />
         </LinearLayout>
         <LinearLayout
             android:id="@+id/day_col_4"
@@ -717,34 +760,37 @@
             android:layout_weight="1"
             android:gravity="center"
             android:orientation="vertical"
-            android:paddingTop="3dp"
-            android:paddingBottom="3dp">
+            android:paddingTop="1.5dp"
+            android:paddingBottom="1.5dp">
 
             <TextView
                 android:id="@+id/day_dow_4"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:includeFontPadding="false"
                 android:text="T6"
                 android:textColor="#CCFFFFFF"
-                android:textSize="9.5sp"
+                android:textSize="8.5sp"
                 android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/day_solar_4"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:includeFontPadding="false"
                 android:text="5"
                 android:textColor="#FFFFFF"
-                android:textSize="13.5sp"
+                android:textSize="11.5sp"
                 android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/day_lunar_4"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:includeFontPadding="false"
                 android:text="24"
                 android:textColor="#B0FFFFFF"
-                android:textSize="8.5sp" />
+                android:textSize="7.5sp" />
         </LinearLayout>
         <LinearLayout
             android:id="@+id/day_col_5"
@@ -753,34 +799,37 @@
             android:layout_weight="1"
             android:gravity="center"
             android:orientation="vertical"
-            android:paddingTop="3dp"
-            android:paddingBottom="3dp">
+            android:paddingTop="1.5dp"
+            android:paddingBottom="1.5dp">
 
             <TextView
                 android:id="@+id/day_dow_5"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:includeFontPadding="false"
                 android:text="T7"
                 android:textColor="#CCFFFFFF"
-                android:textSize="9.5sp"
+                android:textSize="8.5sp"
                 android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/day_solar_5"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:includeFontPadding="false"
                 android:text="6"
                 android:textColor="#FFFFFF"
-                android:textSize="13.5sp"
+                android:textSize="11.5sp"
                 android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/day_lunar_5"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:includeFontPadding="false"
                 android:text="25"
                 android:textColor="#B0FFFFFF"
-                android:textSize="8.5sp" />
+                android:textSize="7.5sp" />
         </LinearLayout>
         <LinearLayout
             android:id="@+id/day_col_6"
@@ -789,34 +838,37 @@
             android:layout_weight="1"
             android:gravity="center"
             android:orientation="vertical"
-            android:paddingTop="3dp"
-            android:paddingBottom="3dp">
+            android:paddingTop="1.5dp"
+            android:paddingBottom="1.5dp">
 
             <TextView
                 android:id="@+id/day_dow_6"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:includeFontPadding="false"
                 android:text="CN"
                 android:textColor="#CCFFFFFF"
-                android:textSize="9.5sp"
+                android:textSize="8.5sp"
                 android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/day_solar_6"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:includeFontPadding="false"
                 android:text="7"
                 android:textColor="#FFFFFF"
-                android:textSize="13.5sp"
+                android:textSize="11.5sp"
                 android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/day_lunar_6"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:includeFontPadding="false"
                 android:text="26"
                 android:textColor="#B0FFFFFF"
-                android:textSize="8.5sp" />
+                android:textSize="7.5sp" />
         </LinearLayout>
     </LinearLayout>
 
@@ -825,12 +877,12 @@
         android:id="@+id/iv_divider"
         android:layout_width="match_parent"
         android:layout_height="1dp"
-        android:layout_marginTop="4dp"
-        android:layout_marginBottom="4dp"
+        android:layout_marginTop="3dp"
+        android:layout_marginBottom="3dp"
         android:background="#26FFFFFF"
         android:contentDescription="divider" />
 
-    <!-- ==================== HÀNG 4: NGĂN XẾP THÔNG BÁO IOS LOCK SCREEN ==================== -->
+    <!-- ==================== HÀNG 4: NGĂN XẾP THÔNG BÁO LỚN HƠN ==================== -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
@@ -849,25 +901,26 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:ellipsize="end"
+                android:includeFontPadding="false"
                 android:maxLines="1"
-                android:text="NGĂN XẾP THÔNG BÁO"
+                android:text="NGĂN XẾP"
                 android:textColor="#CCFFFFFF"
-                android:textSize="9.5sp"
+                android:textSize="9sp"
                 android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/btn_expand_toggle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginEnd="4dp"
+                android:layout_marginEnd="3dp"
                 android:background="@drawable/bg_badge_clear"
-                android:paddingStart="6dp"
-                android:paddingTop="1.5dp"
-                android:paddingEnd="6dp"
-                android:paddingBottom="1.5dp"
-                android:text="Xếp ngăn"
+                android:paddingStart="5dp"
+                android:paddingTop="1dp"
+                android:paddingEnd="5dp"
+                android:paddingBottom="1dp"
+                android:text="Bung tất cả"
                 android:textColor="#38BDF8"
-                android:textSize="8.5sp"
+                android:textSize="8sp"
                 android:textStyle="bold" />
 
             <TextView
@@ -875,57 +928,57 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:background="@drawable/bg_badge_mess"
-                android:paddingStart="6dp"
-                android:paddingTop="1.5dp"
-                android:paddingEnd="6dp"
-                android:paddingBottom="1.5dp"
+                android:paddingStart="5.5dp"
+                android:paddingTop="1dp"
+                android:paddingEnd="5.5dp"
+                android:paddingBottom="1dp"
                 android:text="Mess 0"
                 android:textColor="#FFFFFF"
-                android:textSize="9sp"
+                android:textSize="8.5sp"
                 android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/badge_zalo_count"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="4dp"
+                android:layout_marginStart="3dp"
                 android:background="@drawable/bg_badge_zalo"
-                android:paddingStart="6dp"
-                android:paddingTop="1.5dp"
-                android:paddingEnd="6dp"
-                android:paddingBottom="1.5dp"
+                android:paddingStart="5.5dp"
+                android:paddingTop="1dp"
+                android:paddingEnd="5.5dp"
+                android:paddingBottom="1dp"
                 android:text="Zalo 0"
                 android:textColor="#FFFFFF"
-                android:textSize="9sp"
+                android:textSize="8.5sp"
                 android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/btn_clear_msgs"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="4dp"
+                android:layout_marginStart="3dp"
                 android:background="@drawable/bg_badge_clear"
-                android:paddingStart="6dp"
-                android:paddingTop="1.5dp"
-                android:paddingEnd="6dp"
-                android:paddingBottom="1.5dp"
+                android:paddingStart="5dp"
+                android:paddingTop="1dp"
+                android:paddingEnd="5dp"
+                android:paddingBottom="1dp"
                 android:text="Xóa"
                 android:textColor="#E6FFFFFF"
-                android:textSize="9sp" />
+                android:textSize="8.5sp" />
         </LinearLayout>
 
         <TextView
             android:id="@+id/tv_empty_state"
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:layout_marginTop="4dp"
+            android:layout_marginTop="3dp"
             android:layout_weight="1"
             android:background="@drawable/bg_msg_row"
             android:gravity="center"
             android:padding="10dp"
             android:text="Chưa có tin nhắn mới từ Messenger &amp; Zalo"
             android:textColor="#B0FFFFFF"
-            android:textSize="10.5sp"
+            android:textSize="11sp"
             android:visibility="visible" />
 
         <ListView
@@ -935,7 +988,7 @@
             android:layout_marginTop="3dp"
             android:layout_weight="1"
             android:divider="@android:color/transparent"
-            android:dividerHeight="1dp"
+            android:dividerHeight="1.5dp"
             android:scrollbars="none"
             android:visibility="gone" />
     </LinearLayout>

@@ -36,7 +36,7 @@ data class CitySearchResult(
 )
 
 object WeatherHelper {
-    private const val PREFS_NAME = "glass_widget_weather_cache_v3"
+    private const val PREFS_NAME = "glass_widget_weather_cache_v4"
     private const val KEY_JSON = "weather_json"
 
     fun getCached(context: Context): WeatherData? {

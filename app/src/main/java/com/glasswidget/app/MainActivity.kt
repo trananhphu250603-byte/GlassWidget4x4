@@ -9,6 +9,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Color
 import android.location.LocationManager
+import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
 import android.view.View
@@ -18,6 +19,7 @@ import android.widget.LinearLayout
 import android.widget.SeekBar
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.SwitchCompat
 import androidx.core.app.ActivityCompat
@@ -42,6 +44,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var tvWeatherStatus: TextView
     private lateinit var tvOpacityLabel: TextView
     private lateinit var tvRefreshIntervalLabel: TextView
+    private lateinit var tvUpdateStatus: TextView
 
     private lateinit var previewWidgetBox: LinearLayout
     private lateinit var previewClock: TextView
@@ -75,6 +78,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var etCityName: EditText
     private lateinit var etDeviceName: EditText
     private lateinit var etCustomMinutes: EditText
+    private lateinit var etApkUrl: EditText
     private lateinit var sbGlassOpacity: SeekBar
 
     private lateinit var swShowSeconds: SwitchCompat
@@ -86,6 +90,25 @@ class MainActivity : AppCompatActivity() {
     private lateinit var swStackMode: SwitchCompat
 
     private var appWidgetId = AppWidgetManager.INVALID_APPWIDGET_ID
+    private var pendingLocalApkUri: Uri? = null
+
+    private val pickApkLauncher = registerForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri: Uri? ->
+        if (uri != null) {
+            pendingLocalApkUri = uri
+            if (!ApkUpdaterHelper.canInstallPackages(this)) {
+                Toast.makeText(
+                    this,
+                    "Hãy bật quyền Cài đặt ứng dụng không xác định cho Widget Pro 4x4 rồi quay lại!",
+                    Toast.LENGTH_LONG
+                ).show()
+                ApkUpdaterHelper.openInstallPermissionSettings(this)
+            } else {
+                ApkUpdaterHelper.installFromUri(this, uri)
+            }
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -117,6 +140,7 @@ class MainActivity : AppCompatActivity() {
         tvWeatherStatus = findViewById(R.id.tv_weather_status)
         tvOpacityLabel = findViewById(R.id.tv_opacity_label)
         tvRefreshIntervalLabel = findViewById(R.id.tv_refresh_interval_label)
+        tvUpdateStatus = findViewById(R.id.tv_update_status)
 
         previewWidgetBox = findViewById(R.id.preview_widget_box)
         previewClock = findViewById(R.id.preview_clock)
@@ -150,6 +174,7 @@ class MainActivity : AppCompatActivity() {
         etCityName = findViewById(R.id.et_city_name)
         etDeviceName = findViewById(R.id.et_device_name)
         etCustomMinutes = findViewById(R.id.et_custom_minutes)
+        etApkUrl = findViewById(R.id.et_apk_url)
         sbGlassOpacity = findViewById(R.id.sb_glass_opacity)
 
         swShowSeconds = findViewById(R.id.sw_show_seconds)
@@ -175,6 +200,7 @@ class MainActivity : AppCompatActivity() {
         swStackMode.isChecked = WidgetPrefs.isStackBySender(this)
 
         etDeviceName.setText(WidgetPrefs.getCustomDeviceName(this))
+        etApkUrl.setText(WidgetPrefs.getLastApkUrl(this))
 
         refreshThemeUi()
         refreshLayoutStyleUi()
@@ -184,7 +210,6 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun setupListeners() {
-        // 3 Theme Tabs: Chuẩn Sáng / Chuẩn Tối / Liquid Glass
         tabThemeLight.setOnClickListener {
             WidgetPrefs.setThemeStyle(this, 0)
             applyAndRefreshAll()
@@ -198,7 +223,6 @@ class MainActivity : AppCompatActivity() {
             applyAndRefreshAll()
         }
 
-        // Layout cards
         cardStyleSystem.setOnClickListener {
             WidgetPrefs.setLayoutStyle(this, 0)
             applyAndRefreshAll()
@@ -208,7 +232,6 @@ class MainActivity : AppCompatActivity() {
             applyAndRefreshAll()
         }
 
-        // Switches
         swShowSeconds.setOnCheckedChangeListener { _, v ->
             WidgetPrefs.setShowSeconds(this, v)
             applyAndRefreshAll()
@@ -238,7 +261,6 @@ class MainActivity : AppCompatActivity() {
             GlassWidgetProvider.updateAllWidgets(this)
         }
 
-        // Liquid glass opacity SeekBar
         sbGlassOpacity.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
                 tvOpacityLabel.text = OPACITY_LABELS[progress.coerceIn(0, 4)]
@@ -252,21 +274,19 @@ class MainActivity : AppCompatActivity() {
             override fun onStopTrackingTouch(seekBar: SeekBar?) {}
         })
 
-        // Save custom device name
         findViewById<Button>(R.id.btn_save_device_name).setOnClickListener {
             WidgetPrefs.setCustomDeviceName(this, etDeviceName.text.toString())
             applyAndRefreshAll()
             Toast.makeText(this, "Đã cập nhật tên hiển thị!", Toast.LENGTH_SHORT).show()
         }
 
-        // Bottom Navigation Bar
         navPermissions.setOnClickListener { switchBottomPage(0) }
         navWeather.setOnClickListener { switchBottomPage(1) }
         navCustomize.setOnClickListener { switchBottomPage(2) }
         navMessages.setOnClickListener { switchBottomPage(3) }
         findViewById<LinearLayout>(R.id.nav_add_widget).setOnClickListener { pinWidgetToHome() }
 
-        // Weather controls
+        // Weather
         findViewById<Button>(R.id.btn_search_city).setOnClickListener {
             val query = etCityName.text.toString().trim()
             if (query.isEmpty()) {
@@ -377,7 +397,7 @@ class MainActivity : AppCompatActivity() {
             GlassWidgetProvider.updateAllWidgets(this)
             Toast.makeText(
                 this,
-                "Đã gửi ngăn xếp 5 tin nhắn mẫu lên Widget! Bấm vào thẻ ngoài Widget để xem trước.",
+                "Đã gửi 5 tin mẫu (Mess 2, Zalo 3)! Bấm vào thẻ ngoài Widget để xem trước.",
                 Toast.LENGTH_LONG
             ).show()
         }
@@ -388,7 +408,7 @@ class MainActivity : AppCompatActivity() {
             Toast.makeText(this, "Đã xóa sạch ngăn xếp tin nhắn!", Toast.LENGTH_SHORT).show()
         }
 
-        // Permissions & Pin Widget
+        // Permissions & Pin
         findViewById<Button>(R.id.btn_grant_permission).setOnClickListener {
             try {
                 startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
@@ -410,6 +430,42 @@ class MainActivity : AppCompatActivity() {
         }
 
         findViewById<Button>(R.id.btn_pin_widget).setOnClickListener { pinWidgetToHome() }
+
+        // Direct In-App APK Updater
+        findViewById<Button>(R.id.btn_pick_local_apk).setOnClickListener {
+            pickApkLauncher.launch(arrayOf("application/vnd.android.package-archive", "*/*"))
+        }
+
+        findViewById<Button>(R.id.btn_download_install_apk).setOnClickListener {
+            val url = etApkUrl.text.toString().trim()
+            if (url.isEmpty() || !url.startsWith("http")) {
+                Toast.makeText(this, "Dán link tải thẳng file .apk hợp lệ (bắt đầu bằng http)", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+            if (!ApkUpdaterHelper.canInstallPackages(this)) {
+                Toast.makeText(
+                    this,
+                    "Hãy bật quyền Cài đặt ứng dụng không xác định cho Widget Pro 4x4 rồi bấm lại!",
+                    Toast.LENGTH_LONG
+                ).show()
+                ApkUpdaterHelper.openInstallPermissionSettings(this)
+                return@setOnClickListener
+            }
+            WidgetPrefs.setLastApkUrl(this, url)
+            tvUpdateStatus.text = "Đang chuẩn bị tải bản cập nhật..."
+            Thread {
+                val res = ApkUpdaterHelper.downloadAndInstallSync(this, url) { statusMsg ->
+                    runOnUiThread { tvUpdateStatus.text = statusMsg }
+                }
+                runOnUiThread {
+                    res.onSuccess {
+                        tvUpdateStatus.text = "Đã mở trình cài đặt cập nhật đè lên bản hiện tại!"
+                    }.onFailure { err ->
+                        tvUpdateStatus.text = "Lỗi tải APK: ${err.message}"
+                    }
+                }
+            }.start()
+        }
     }
 
     private fun switchBottomPage(index: Int) {
@@ -517,6 +573,12 @@ class MainActivity : AppCompatActivity() {
         refreshWeatherStatusUi()
         refreshLivePreview()
         GlassWidgetProvider.updateAllWidgets(this)
+
+        val pendingUri = pendingLocalApkUri
+        if (pendingUri != null && ApkUpdaterHelper.canInstallPackages(this)) {
+            pendingLocalApkUri = null
+            ApkUpdaterHelper.installFromUri(this, pendingUri)
+        }
     }
 
     private fun refreshPermissionUi() {

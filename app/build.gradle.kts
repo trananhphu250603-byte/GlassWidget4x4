@@ -11,13 +11,26 @@ android {
         applicationId = "com.glasswidget.app"
         minSdk = 26
         targetSdk = 34
-        versionCode = 3
-        versionName = "3.0"
+        versionCode = 4
+        versionName = "4.0"
+    }
+
+    signingConfigs {
+        create("fixedKey") {
+            storeFile = file("widgetpro-release.jks")
+            storePassword = "widgetpro2026"
+            keyAlias = "widgetpro"
+            keyPassword = "widgetpro2026"
+        }
     }
 
     buildTypes {
-        release {
+        getByName("debug") {
+            signingConfig = signingConfigs.getByName("fixedKey")
+        }
+        getByName("release") {
             isMinifyEnabled = false
+            signingConfig = signingConfigs.getByName("fixedKey")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"

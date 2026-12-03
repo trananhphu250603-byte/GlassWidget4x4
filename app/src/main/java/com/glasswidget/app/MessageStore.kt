@@ -4,6 +4,7 @@ import android.app.PendingIntent
 import android.content.Context
 import org.json.JSONArray
 import org.json.JSONObject
+import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
 
 data class ChatMessage(
@@ -27,9 +28,9 @@ data class DisplayMessageItem(
 )
 
 object MessageStore {
-    private const val PREFS_NAME = "glass_widget_msgs_v3"
+    private const val PREFS_NAME = "glass_widget_msgs_v4"
     private const val KEY_MESSAGES = "messages_json"
-    private const val MAX_STORED_MESSAGES = 80
+    private const val MAX_STORED_MESSAGES = 100
 
     private val contentIntents = ConcurrentHashMap<String, PendingIntent>()
 
@@ -41,17 +42,27 @@ object MessageStore {
 
     fun getContentIntent(key: String): PendingIntent? = contentIntents[key]
 
+    fun normalizeTag(rawTag: String, pkg: String): String {
+        val up = rawTag.trim().uppercase(Locale.US)
+        return when {
+            up == "ZALO" || pkg.contains("zalo", ignoreCase = true) -> "ZALO"
+            else -> "MESS"
+        }
+    }
+
     @Synchronized
     fun addMessages(context: Context, incoming: List<ChatMessage>) {
         if (incoming.isEmpty()) return
         val list = getAll(context).toMutableList()
 
-        for (msg in incoming) {
+        for (rawMsg in incoming) {
+            val tag = normalizeTag(rawMsg.appTag, rawMsg.packageName)
+            val msg = rawMsg.copy(appTag = tag)
             val alreadyExists = list.any { existing ->
                 existing.appTag == msg.appTag &&
                     existing.sender.equals(msg.sender, ignoreCase = true) &&
                     existing.content == msg.content &&
-                    kotlin.math.abs(existing.timestamp - msg.timestamp) < 120_000L
+                    kotlin.math.abs(existing.timestamp - msg.timestamp) < 90_000L
             }
             if (!alreadyExists) {
                 list.add(0, msg)
@@ -71,11 +82,12 @@ object MessageStore {
 
     @Synchronized
     fun removeThread(context: Context, appTag: String, sender: String) {
+        val normTag = normalizeTag(appTag, "")
         val all = getAll(context)
-        all.filter { it.appTag == appTag && it.sender.equals(sender, ignoreCase = true) }
+        all.filter { it.appTag == normTag && it.sender.equals(sender, ignoreCase = true) }
             .forEach { contentIntents.remove(it.notificationKey) }
         val remaining = all.filterNot {
-            it.appTag == appTag && it.sender.equals(sender, ignoreCase = true)
+            it.appTag == normTag && it.sender.equals(sender, ignoreCase = true)
         }
         saveAll(context, remaining)
     }
@@ -98,12 +110,14 @@ object MessageStore {
             val arr = JSONArray(raw)
             for (i in 0 until arr.length()) {
                 val obj = arr.getJSONObject(i)
+                val pkg = obj.optString("packageName")
+                val tag = normalizeTag(obj.optString("appTag"), pkg)
                 result.add(
                     ChatMessage(
                         id = obj.optString("id"),
                         notificationKey = obj.optString("notificationKey"),
-                        appTag = obj.optString("appTag"),
-                        packageName = obj.optString("packageName"),
+                        appTag = tag,
+                        packageName = pkg,
                         sender = obj.optString("sender"),
                         content = obj.optString("content"),
                         timestamp = obj.optLong("timestamp")
@@ -115,18 +129,20 @@ object MessageStore {
         return result
     }
 
+    fun getCounts(context: Context): Pair<Int, Int> {
+        val all = getAll(context)
+        val mess = all.count { it.appTag == "MESS" }
+        val zalo = all.count { it.appTag == "ZALO" }
+        return Pair(mess, zalo)
+    }
+
     fun getMessagesForSender(context: Context, appTag: String, sender: String): List<ChatMessage> {
+        val normTag = normalizeTag(appTag, "")
         return getAll(context)
-            .filter { it.appTag == appTag && it.sender.equals(sender, ignoreCase = true) }
+            .filter { it.appTag == normTag && it.sender.equals(sender, ignoreCase = true) }
             .sortedBy { it.timestamp }
     }
 
-    /**
-     * Kiểu xếp ngăn giống màn hình khóa iOS:
-     * - Khi bật Xếp ngăn (stackBySender = true): mỗi người gửi là một ngăn xếp 3 tầng gọn gàng,
-     *   hiện tin nhắn mới nhất + nhãn số lượng ("3 thông báo") + gợi ý chạm để xem trước toàn bộ.
-     * - Khi bấm nút "Mở rộng / Xếp ngăn" trên Widget: bung toàn bộ từng tin nhắn lẻ theo thời gian.
-     */
     fun getDisplayItems(context: Context): List<DisplayMessageItem> {
         val all = getAll(context)
         if (all.isEmpty()) return emptyList()
@@ -134,7 +150,7 @@ object MessageStore {
         return if (WidgetPrefs.isStackBySender(context)) {
             val grouped = LinkedHashMap<String, MutableList<ChatMessage>>()
             for (msg in all) {
-                val groupId = "${msg.appTag}|${msg.sender.lowercase()}"
+                val groupId = "${msg.appTag}|${msg.sender.lowercase(Locale.getDefault())}"
                 grouped.getOrPut(groupId) { mutableListOf() }.add(msg)
             }
 

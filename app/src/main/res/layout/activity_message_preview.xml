@@ -15,7 +15,6 @@
         android:orientation="vertical"
         android:padding="16dp">
 
-        <!-- Header người gửi + badge app + nút đóng -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -72,12 +71,11 @@
                 android:textStyle="bold" />
         </LinearLayout>
 
-        <!-- Danh sách toàn bộ tin nhắn trong ngăn xếp (cuộn xem trước thoải mái) -->
         <ScrollView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
-            android:maxHeight="310dp">
+            android:maxHeight="320dp">
 
             <LinearLayout
                 android:id="@+id/preview_messages_container"
@@ -86,7 +84,6 @@
                 android:orientation="vertical" />
         </ScrollView>
 
-        <!-- Hàng nút hành động: Xóa ngăn này | Mở Messenger/Zalo -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
