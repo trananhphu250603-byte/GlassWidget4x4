@@ -411,82 +411,39 @@ class GlassWidgetProvider : AppWidgetProvider() {
             views.setTextViewTextSize(R.id.badge_third_app, TypedValue.COMPLEX_UNIT_SP, pillsSp)
             views.setTextViewTextSize(R.id.btn_clear_msgs, TypedValue.COMPLEX_UNIT_SP, pillsSp)
 
-            val enabledPkgs = WidgetPrefs.getEnabledPackages(context).toList()
-            val messPkgs = enabledPkgs.filter { it == "com.facebook.orca" || it == "com.facebook.mlite" }
-            val hasZalo = "com.zing.zalo" in enabledPkgs
-            val otherPkgs = enabledPkgs.filterNot {
-                it == "com.facebook.orca" || it == "com.facebook.mlite" || it == "com.zing.zalo"
-            }
+            val mCnt = allMessages.count { MessageStore.isMessPackage(it.packageName) }
+            val zCnt = allMessages.count { MessageStore.isZaloPackage(it.packageName) }
+            val otherMsgs = allMessages.filter { MessageStore.isOtherApp(it.packageName) }
+            val otherCnt = otherMsgs.size
 
-            if (messPkgs.isNotEmpty() || enabledPkgs.isEmpty()) {
-                val targetMessPkg = messPkgs.firstOrNull() ?: ChatNotificationService.PKG_MESSENGER
-                val mCnt = allMessages.count { it.packageName in messPkgs }
-                views.setViewVisibility(R.id.badge_mess_count, View.VISIBLE)
-                views.setTextViewText(R.id.badge_mess_count, "Mess $mCnt")
-                views.setOnClickPendingIntent(
-                    R.id.badge_mess_count,
-                    createOpenAppPendingIntent(context, targetMessPkg, 201)
-                )
-            } else if (otherPkgs.isNotEmpty()) {
-                val firstOther = otherPkgs[0]
-                val oCnt = allMessages.count { it.packageName == firstOther }
-                val shortLbl = AppIconHelper.shortLabelForPackage(context, firstOther)
-                views.setViewVisibility(R.id.badge_mess_count, View.VISIBLE)
-                views.setTextViewText(R.id.badge_mess_count, "$shortLbl $oCnt")
-                views.setOnClickPendingIntent(
-                    R.id.badge_mess_count,
-                    createOpenAppPendingIntent(context, firstOther, 201)
-                )
-            } else {
-                views.setViewVisibility(R.id.badge_mess_count, View.GONE)
-            }
+            views.setViewVisibility(R.id.badge_mess_count, View.VISIBLE)
+            views.setTextViewText(R.id.badge_mess_count, "Mess $mCnt")
+            views.setOnClickPendingIntent(
+                R.id.badge_mess_count,
+                createOpenAppPendingIntent(context, ChatNotificationService.PKG_MESSENGER, 201)
+            )
 
-            if (hasZalo || enabledPkgs.isEmpty()) {
-                val zCnt = allMessages.count { it.packageName == ChatNotificationService.PKG_ZALO }
-                views.setViewVisibility(R.id.badge_zalo_count, View.VISIBLE)
-                views.setTextViewText(R.id.badge_zalo_count, "Zalo $zCnt")
-                views.setOnClickPendingIntent(
-                    R.id.badge_zalo_count,
-                    createOpenAppPendingIntent(context, ChatNotificationService.PKG_ZALO, 202)
-                )
-            } else if (messPkgs.isNotEmpty() && otherPkgs.isNotEmpty()) {
-                val secondOther = otherPkgs[0]
-                val oCnt = allMessages.count { it.packageName == secondOther }
-                val shortLbl = AppIconHelper.shortLabelForPackage(context, secondOther)
-                views.setViewVisibility(R.id.badge_zalo_count, View.VISIBLE)
-                views.setTextViewText(R.id.badge_zalo_count, "$shortLbl $oCnt")
-                views.setOnClickPendingIntent(
-                    R.id.badge_zalo_count,
-                    createOpenAppPendingIntent(context, secondOther, 202)
-                )
-            } else {
-                views.setViewVisibility(R.id.badge_zalo_count, View.GONE)
-            }
+            views.setViewVisibility(R.id.badge_zalo_count, View.VISIBLE)
+            views.setTextViewText(R.id.badge_zalo_count, "Zalo $zCnt")
+            views.setOnClickPendingIntent(
+                R.id.badge_zalo_count,
+                createOpenAppPendingIntent(context, ChatNotificationService.PKG_ZALO, 202)
+            )
 
-            val extraAppPkg = if (messPkgs.isNotEmpty() && hasZalo) otherPkgs.firstOrNull() else null
-            if (extraAppPkg != null) {
-                val eCnt = allMessages.count { it.packageName == extraAppPkg }
-                val shortLbl = AppIconHelper.shortLabelForPackage(context, extraAppPkg)
-                views.setViewVisibility(R.id.badge_third_app, View.VISIBLE)
-                views.setTextViewText(R.id.badge_third_app, "$shortLbl $eCnt")
-                views.setOnClickPendingIntent(
-                    R.id.badge_third_app,
-                    createOpenAppPendingIntent(context, extraAppPkg, 203)
-                )
-            } else {
-                views.setViewVisibility(R.id.badge_third_app, View.GONE)
-            }
+            val targetOtherPkg = otherMsgs.firstOrNull()?.packageName ?: findMessagingPackage(context)
+            views.setViewVisibility(R.id.badge_third_app, View.VISIBLE)
+            views.setTextViewText(R.id.badge_third_app, "Tin $otherCnt")
+            views.setOnClickPendingIntent(
+                R.id.badge_third_app,
+                createOpenAppPendingIntent(context, targetOtherPkg, 203)
+            )
 
             views.setTextColor(R.id.tv_msg_header, secondaryColor)
-            if (pillsSp >= 13f || extraAppPkg != null) {
+            if (pillsSp >= 12.5f) {
                 views.setViewVisibility(R.id.tv_msg_header, View.GONE)
             } else {
                 views.setViewVisibility(R.id.tv_msg_header, View.VISIBLE)
-                val headerText = if (pillsSp >= 12f) {
-                    if (isStacked) "NGĂN" else "TIN"
-                } else {
-                    if (isStacked) "NGĂN XẾP" else "TẤT CẢ"
-                }
+                val headerText = if (isStacked) "NGĂN" else "TIN"
                 views.setTextViewText(R.id.tv_msg_header, headerText)
             }
             views.setTextViewText(
@@ -665,6 +622,85 @@ class GlassWidgetProvider : AppWidgetProvider() {
                 intent,
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
+        }
+
+        fun findMessagingPackage(context: Context): String {
+            val pm = context.packageManager
+            val candidates = listOf(
+                "com.hihonor.mms",
+                "com.android.mms",
+                "com.google.android.apps.messaging"
+            )
+            for (pkg in candidates) {
+                if (pm.getLaunchIntentForPackage(pkg) != null) return pkg
+            }
+            val intent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_APP_MESSAGING)
+            val ri = pm.resolveActivity(intent, 0)
+            return ri?.activityInfo?.packageName ?: "com.android.mms"
+        }
+
+        fun launchChatPackage(context: Context, packageName: String, notifKey: String = ""): Boolean {
+            if (notifKey.isNotEmpty()) {
+                val pi = MessageStore.getContentIntent(notifKey)
+                if (pi != null) {
+                    try {
+                        pi.send()
+                        return true
+                    } catch (_: Exception) {
+                    }
+                }
+            }
+            val candidates = LinkedHashSet<String>()
+            if (packageName.isNotEmpty()) candidates.add(packageName)
+            when (packageName) {
+                ChatNotificationService.PKG_MESSENGER -> candidates.add(ChatNotificationService.PKG_MESSENGER_LITE)
+                ChatNotificationService.PKG_MESSENGER_LITE -> candidates.add(ChatNotificationService.PKG_MESSENGER)
+                "com.hihonor.mms", "com.android.mms", "com.google.android.apps.messaging" -> {
+                    candidates.add("com.hihonor.mms")
+                    candidates.add("com.android.mms")
+                    candidates.add("com.google.android.apps.messaging")
+                }
+            }
+            val pm = context.packageManager
+            for (pkg in candidates) {
+                try {
+                    val launch = pm.getLaunchIntentForPackage(pkg)
+                    if (launch != null) {
+                        launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+                        context.startActivity(launch)
+                        return true
+                    }
+                } catch (_: Exception) {
+                }
+                try {
+                    val mainCat = Intent(Intent.ACTION_MAIN).apply {
+                        addCategory(Intent.CATEGORY_LAUNCHER)
+                        setPackage(pkg)
+                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    }
+                    val riList = @Suppress("DEPRECATION") pm.queryIntentActivities(mainCat, 0)
+                    val first = riList.firstOrNull()?.activityInfo
+                    if (first != null) {
+                        val compIntent = Intent(Intent.ACTION_MAIN).apply {
+                            component = android.content.ComponentName(first.packageName, first.name)
+                            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        }
+                        context.startActivity(compIntent)
+                        return true
+                    }
+                } catch (_: Exception) {
+                }
+            }
+            try {
+                val smsIntent = Intent(Intent.ACTION_MAIN).apply {
+                    addCategory(Intent.CATEGORY_APP_MESSAGING)
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                }
+                context.startActivity(smsIntent)
+                return true
+            } catch (_: Exception) {
+            }
+            return false
         }
 
         private fun createOpenAppPendingIntent(

@@ -4,11 +4,16 @@ import android.app.Notification
 import android.app.Person
 import android.content.ComponentName
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.drawable.BitmapDrawable
+import android.graphics.drawable.Icon
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
+import java.io.File
+import java.io.FileOutputStream
 import java.lang.ref.WeakReference
 
 class ChatNotificationService : NotificationListenerService() {
@@ -71,6 +76,33 @@ class ChatNotificationService : NotificationListenerService() {
     }
 
     @Suppress("DEPRECATION")
+    private fun extractPicturePath(extras: Bundle, notifKey: String): String {
+        try {
+            var bmp: Bitmap? = null
+            val picObj = extras.get(Notification.EXTRA_PICTURE)
+            if (picObj is Bitmap && !picObj.isRecycled) {
+                bmp = picObj
+            } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && picObj is Icon) {
+                val dr = picObj.loadDrawable(applicationContext)
+                if (dr is BitmapDrawable && dr.bitmap != null && !dr.bitmap.isRecycled) {
+                    bmp = dr.bitmap
+                }
+            }
+            if (bmp != null) {
+                val dir = File(cacheDir, "notif_pics").apply { mkdirs() }
+                val safeName = "pic_${kotlin.math.abs(notifKey.hashCode())}.jpg"
+                val outFile = File(dir, safeName)
+                FileOutputStream(outFile).use { fos ->
+                    bmp.compress(Bitmap.CompressFormat.JPEG, 86, fos)
+                }
+                return outFile.absolutePath
+            }
+        } catch (_: Exception) {
+        }
+        return ""
+    }
+
+    @Suppress("DEPRECATION")
     private fun processNotification(sbn: StatusBarNotification): Boolean {
         val pkg = sbn.packageName ?: return false
         if (!WidgetPrefs.isAppEnabled(applicationContext, pkg)) return false
@@ -90,6 +122,7 @@ class ChatNotificationService : NotificationListenerService() {
             ?: extras.getCharSequence(Notification.EXTRA_TITLE)?.toString()?.trim()
             ?: return false
 
+        val picturePath = extractPicturePath(extras, sbn.key)
         val fallbackTime = if (sbn.postTime > 0) sbn.postTime else System.currentTimeMillis()
         val extracted = mutableListOf<ChatMessage>()
 
@@ -97,7 +130,8 @@ class ChatNotificationService : NotificationListenerService() {
         if (parcelables != null && parcelables.isNotEmpty()) {
             for ((idx, item) in parcelables.withIndex()) {
                 val bundle = item as? Bundle ?: continue
-                val text = bundle.getCharSequence("text")?.toString()?.trim() ?: continue
+                val text = bundle.getCharSequence("text")?.toString()?.trim()
+                    ?: if (picturePath.isNotEmpty()) "[Hình ảnh]" else continue
                 if (text.isEmpty() || isNoiseMessage(text)) continue
 
                 var msgSender = defaultTitle
@@ -118,7 +152,8 @@ class ChatNotificationService : NotificationListenerService() {
                         packageName = pkg,
                         sender = msgSender,
                         content = text,
-                        timestamp = safeTime
+                        timestamp = safeTime,
+                        imageUri = if (idx == parcelables.lastIndex) picturePath else ""
                     )
                 )
             }
@@ -139,7 +174,8 @@ class ChatNotificationService : NotificationListenerService() {
                             packageName = pkg,
                             sender = defaultTitle,
                             content = line,
-                            timestamp = safeTime
+                            timestamp = safeTime,
+                            imageUri = if (idx == textLines.lastIndex) picturePath else ""
                         )
                     )
                 }
@@ -150,7 +186,7 @@ class ChatNotificationService : NotificationListenerService() {
             val rawText = extras.getCharSequence(Notification.EXTRA_BIG_TEXT)?.toString()?.trim()
                 ?.takeIf { it.isNotEmpty() }
                 ?: extras.getCharSequence(Notification.EXTRA_TEXT)?.toString()?.trim()
-                ?: return false
+                ?: if (picturePath.isNotEmpty()) "[Hình ảnh]" else return false
 
             if (rawText.isEmpty() || isNoiseMessage(rawText)) return false
             extracted.add(
@@ -161,7 +197,8 @@ class ChatNotificationService : NotificationListenerService() {
                     packageName = pkg,
                     sender = defaultTitle,
                     content = rawText,
-                    timestamp = fallbackTime
+                    timestamp = fallbackTime,
+                    imageUri = picturePath
                 )
             )
         }

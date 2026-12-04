@@ -15,7 +15,8 @@ data class ChatMessage(
     val packageName: String,
     val sender: String,
     val content: String,
-    val timestamp: Long
+    val timestamp: Long,
+    val imageUri: String = ""
 )
 
 data class DisplayMessageItem(
@@ -25,7 +26,8 @@ data class DisplayMessageItem(
     val sender: String,
     val latestContent: String,
     val messageCount: Int,
-    val timestamp: Long
+    val timestamp: Long,
+    val hasImage: Boolean = false
 )
 
 object MessageStore {
@@ -45,13 +47,21 @@ object MessageStore {
 
     fun getContentIntent(key: String): PendingIntent? = contentIntents[key]
 
+    fun isMessPackage(pkg: String): Boolean =
+        pkg == "com.facebook.orca" || pkg == "com.facebook.mlite"
+
+    fun isZaloPackage(pkg: String): Boolean =
+        pkg == "com.zing.zalo" || pkg.contains("zalo", ignoreCase = true)
+
+    fun isOtherApp(pkg: String): Boolean =
+        pkg.isNotEmpty() && !isMessPackage(pkg) && !isZaloPackage(pkg)
+
     fun normalizeTag(rawTag: String, pkg: String): String {
         val up = rawTag.trim().uppercase(Locale.US)
         return when {
-            up == "ZALO" || pkg.contains("zalo", ignoreCase = true) -> "ZALO"
-            up == "MESS" || pkg == "com.facebook.orca" || pkg == "com.facebook.mlite" -> "MESS"
-            up.isNotEmpty() -> up
-            else -> "APP"
+            isZaloPackage(pkg) || up == "ZALO" -> "ZALO"
+            isMessPackage(pkg) || up == "MESS" -> "MESS"
+            else -> "TIN"
         }
     }
 
@@ -155,7 +165,8 @@ object MessageStore {
                         packageName = pkg,
                         sender = obj.optString("sender"),
                         content = obj.optString("content"),
-                        timestamp = obj.optLong("timestamp")
+                        timestamp = obj.optLong("timestamp"),
+                        imageUri = obj.optString("imageUri", "")
                     )
                 )
             }
@@ -203,7 +214,8 @@ object MessageStore {
                     sender = newest.sender,
                     latestContent = newest.content,
                     messageCount = msgs.size,
-                    timestamp = newest.timestamp
+                    timestamp = newest.timestamp,
+                    hasImage = msgs.any { it.imageUri.isNotEmpty() }
                 )
             }.sortedByDescending { it.timestamp }
         } else {
@@ -215,7 +227,8 @@ object MessageStore {
                     sender = msg.sender,
                     latestContent = msg.content,
                     messageCount = 1,
-                    timestamp = msg.timestamp
+                    timestamp = msg.timestamp,
+                    hasImage = msg.imageUri.isNotEmpty()
                 )
             }
         }
@@ -234,6 +247,7 @@ object MessageStore {
                 put("sender", msg.sender)
                 put("content", msg.content)
                 put("timestamp", msg.timestamp)
+                put("imageUri", msg.imageUri)
             }
             arr.put(obj)
         }

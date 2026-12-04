@@ -8,6 +8,13 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Color
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.LinearGradient
+import android.graphics.Paint
+import android.graphics.Shader
+import java.io.File
+import java.io.FileOutputStream
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -309,6 +316,47 @@ class MainActivity : AppCompatActivity() {
             override fun onStartTrackingTouch(sb: SeekBar?) {}
             override fun onStopTrackingTouch(sb: SeekBar?) {}
         })
+    }
+
+    private fun createSamplePreviewImage(): String {
+        return try {
+            val dir = File(cacheDir, "notif_pics").apply { mkdirs() }
+            val file = File(dir, "sample_preview_card.jpg")
+            val w = 640
+            val h = 360
+            val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+            val canvas = Canvas(bmp)
+            val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                shader = LinearGradient(
+                    0f, 0f, w.toFloat(), h.toFloat(),
+                    intArrayOf(
+                        Color.parseColor("#1D4ED8"),
+                        Color.parseColor("#4F46E5"),
+                        Color.parseColor("#0EA5E9")
+                    ),
+                    null,
+                    Shader.TileMode.CLAMP
+                )
+            }
+            canvas.drawRect(0f, 0f, w.toFloat(), h.toFloat(), paint)
+            val txtPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = Color.WHITE
+                textSize = 30f
+                isFakeBoldText = true
+            }
+            canvas.drawText("Ảnh xem trước trong ngăn xếp V11", 36f, 175f, txtPaint)
+            val subPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = Color.parseColor("#E0F2FE")
+                textSize = 20f
+            }
+            canvas.drawText("Nhấn giữ tin nhắn để xem phóng to + nội dung", 36f, 220f, subPaint)
+            FileOutputStream(file).use { fos ->
+                bmp.compress(Bitmap.CompressFormat.JPEG, 88, fos)
+            }
+            file.absolutePath
+        } catch (_: Exception) {
+            ""
+        }
     }
 
     private fun populateAppPickerList() {
