@@ -12,7 +12,6 @@
         android:name="android.permission.QUERY_ALL_PACKAGES"
         tools:ignore="QueryAllPackagesPermission" />
 
-    <!-- Cho phép mở thẳng mọi app chat & ứng dụng hệ thống trên Android 11+ -->
     <queries>
         <package android:name="com.facebook.orca" />
         <package android:name="com.facebook.mlite" />
@@ -27,6 +26,8 @@
         <package android:name="jp.naver.line.android" />
         <package android:name="com.Slack" />
         <package android:name="com.google.android.apps.messaging" />
+        <package android:name="com.hihonor.mms" />
+        <package android:name="com.android.mms" />
 
         <!-- Đồng hồ -->
         <package android:name="com.hihonor.deskclock" />
@@ -68,6 +69,10 @@
         </intent>
         <intent>
             <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.APP_MESSAGING" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />
         </intent>
     </queries>
@@ -93,7 +98,7 @@
             </intent-filter>
         </activity>
 
-        <!-- Popup nổi xem trước tin nhắn tách task hoàn toàn (không bao giờ kéo MainActivity lên nền) -->
+        <!-- Popup nổi xem trước tin nhắn + ảnh tách task hoàn toàn -->
         <activity
             android:name=".MessagePreviewActivity"
             android:excludeFromRecents="true"
