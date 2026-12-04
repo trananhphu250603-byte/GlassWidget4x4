@@ -125,8 +125,8 @@ class ChatNotificationService : NotificationListenerService() {
     }
 
     @Suppress("DEPRECATION")
-    private fun extractPicturePath(notification: Notification, extras: Bundle, seed: String): String {
-        // 1. EXTRA_PICTURE / EXTRA_PICTURE_ICON (BigPictureStyle)
+    private fun extractPicturePath(extras: Bundle, seed: String): String {
+        // Chỉ lấy ảnh đính kèm thật từ BigPictureStyle (EXTRA_PICTURE / EXTRA_PICTURE_ICON), tuyệt đối KHÔNG lấy largeIcon (avatar người gửi)
         try {
             val picObj = extras.get(Notification.EXTRA_PICTURE)
             if (picObj is Bitmap && !picObj.isRecycled) {
@@ -148,9 +148,8 @@ class ChatNotificationService : NotificationListenerService() {
         } catch (_: Exception) {
         }
 
-        // 2. Check top-level uri / bigLargeIcon if notification is an image message
         try {
-            val extraUri = extras.get("android.picture") ?: extras.get("uri")
+            val extraUri = extras.get("uri")
             val fromUri = decodeUriToCache(extraUri, seed)
             if (fromUri.isNotEmpty()) return fromUri
         } catch (_: Exception) {
@@ -161,7 +160,7 @@ class ChatNotificationService : NotificationListenerService() {
 
     @Suppress("DEPRECATION")
     private fun extractBundleImagePath(bundle: Bundle, seed: String): String {
-        // MessagingStyle item can carry "uri" (content://...) + "type" ("image/jpeg", "image/png", ...)
+        // MessagingStyle item đính kèm ảnh thật qua key "uri" + "type" ("image/*")
         try {
             val mimeType = bundle.getCharSequence("type")?.toString().orEmpty()
             val uriObj = bundle.get("uri")
@@ -172,44 +171,6 @@ class ChatNotificationService : NotificationListenerService() {
         } catch (_: Exception) {
         }
         return ""
-    }
-
-    @Suppress("DEPRECATION")
-    private fun extractFallbackLargeIcon(notification: Notification, extras: Bundle, seed: String): String {
-        // Zalo & Messenger sometimes attach the photo thumbnail in largeIcon when text is "[Hình ảnh]"
-        try {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                val largeIcon: Icon? = notification.getLargeIcon()
-                if (largeIcon != null) {
-                    val bmp = drawableToBitmap(largeIcon.loadDrawable(applicationContext))
-                    // Only use if it's a real image (not tiny badge)
-                    if (bmp != null && bmp.width >= 64 && bmp.height >= 64) {
-                        val saved = saveBitmapToCache(bmp, seed)
-                        if (saved.isNotEmpty()) return saved
-                    }
-                }
-            }
-            val legacyLarge = extras.getParcelable<Bitmap>(Notification.EXTRA_LARGE_ICON)
-            if (legacyLarge != null && !legacyLarge.isRecycled && legacyLarge.width >= 64) {
-                val saved = saveBitmapToCache(legacyLarge, seed)
-                if (saved.isNotEmpty()) return saved
-            }
-        } catch (_: Exception) {
-        }
-        return ""
-    }
-
-    private fun looksLikeImageMessage(text: String): Boolean {
-        val lower = text.trim().lowercase()
-        return lower == "[hình ảnh]" ||
-            lower == "[ảnh]" ||
-            lower == "[photo]" ||
-            lower == "[image]" ||
-            lower.contains("đã gửi 1 ảnh") ||
-            lower.contains("đã gửi một ảnh") ||
-            lower.contains("đã gửi ảnh") ||
-            lower.contains("sent a photo") ||
-            lower.contains("sent an image")
     }
 
     @Suppress("DEPRECATION")
@@ -233,7 +194,7 @@ class ChatNotificationService : NotificationListenerService() {
             ?: return false
 
         val fallbackTime = if (sbn.postTime > 0) sbn.postTime else System.currentTimeMillis()
-        val bigPicturePath = extractPicturePath(notification, extras, "${sbn.key}_$fallbackTime")
+        val bigPicturePath = extractPicturePath(extras, "${sbn.key}_$fallbackTime")
         val extracted = mutableListOf<ChatMessage>()
 
         val parcelables = extras.getParcelableArray(Notification.EXTRA_MESSAGES)
@@ -260,13 +221,10 @@ class ChatNotificationService : NotificationListenerService() {
                 val time = bundle.getLong("time", fallbackTime + idx)
                 val safeTime = if (time > 0) time else fallbackTime + idx
 
-                var resolvedImg = when {
+                val resolvedImg = when {
                     bundleImg.isNotEmpty() -> bundleImg
                     idx == parcelables.lastIndex && bigPicturePath.isNotEmpty() -> bigPicturePath
                     else -> ""
-                }
-                if (resolvedImg.isEmpty() && looksLikeImageMessage(text)) {
-                    resolvedImg = extractFallbackLargeIcon(notification, extras, "${sbn.key}_large_$idx")
                 }
 
                 extracted.add(
@@ -291,10 +249,7 @@ class ChatNotificationService : NotificationListenerService() {
                     val line = lineCs?.toString()?.trim() ?: continue
                     if (line.isEmpty() || isNoiseMessage(line)) continue
                     val safeTime = fallbackTime + idx
-                    var resolvedImg = if (idx == textLines.lastIndex) bigPicturePath else ""
-                    if (resolvedImg.isEmpty() && looksLikeImageMessage(line)) {
-                        resolvedImg = extractFallbackLargeIcon(notification, extras, "${sbn.key}_line_large_$idx")
-                    }
+                    val resolvedImg = if (idx == textLines.lastIndex) bigPicturePath else ""
                     extracted.add(
                         ChatMessage(
                             id = "${sbn.key}_line_${safeTime}_${line.hashCode()}_$idx",
@@ -318,10 +273,6 @@ class ChatNotificationService : NotificationListenerService() {
                 ?: if (bigPicturePath.isNotEmpty()) "[Hình ảnh]" else return false
 
             if (rawText.isEmpty() || isNoiseMessage(rawText)) return false
-            var resolvedImg = bigPicturePath
-            if (resolvedImg.isEmpty() && looksLikeImageMessage(rawText)) {
-                resolvedImg = extractFallbackLargeIcon(notification, extras, "${sbn.key}_single_large")
-            }
             extracted.add(
                 ChatMessage(
                     id = "${sbn.key}_${fallbackTime}_${rawText.hashCode()}",
@@ -331,7 +282,7 @@ class ChatNotificationService : NotificationListenerService() {
                     sender = defaultTitle,
                     content = rawText,
                     timestamp = fallbackTime,
-                    imageUri = resolvedImg
+                    imageUri = bigPicturePath
                 )
             )
         }
