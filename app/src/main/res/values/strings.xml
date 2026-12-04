@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Widget Pro 4x4</string>
-    <string name="widget_name">Widget Pro 4x4 (Lịch Việt + Thời tiết + Mess/Zalo)</string>
-    <string name="widget_desc">Widget 4x4 v9: icon ứng dụng Liquid Glass Pro mới, quyền vị trí Luôn cho phép, bộ 12 icon thời tiết 3D ngày/đêm, nhấn 1 lần xem trước nổi và nhấn 2 lần mở thẳng app chat.</string>
-    <string name="listener_service_name">Đọc tin nhắn Mess &amp; Zalo cho Widget Pro 4x4</string>
+    <string name="widget_name">Widget Pro 4x4 (Lịch Việt + Thời tiết + Ngăn xếp)</string>
+    <string name="widget_desc">Widget 4x4 v11: mở thẳng app chat khi bấm Mở đoạn chat, gom thông báo app khác vào Tin, hỗ trợ nhấn giữ xem trước nội dung và hình ảnh.</string>
+    <string name="listener_service_name">Đọc thông báo cho Widget Pro 4x4</string>
 </resources>
