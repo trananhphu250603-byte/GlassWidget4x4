@@ -5,8 +5,12 @@ import android.app.Person
 import android.content.ComponentName
 import android.content.Context
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.Canvas
 import android.graphics.drawable.BitmapDrawable
+import android.graphics.drawable.Drawable
 import android.graphics.drawable.Icon
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
@@ -75,31 +79,137 @@ class ChatNotificationService : NotificationListenerService() {
         }
     }
 
+    private fun saveBitmapToCache(bmp: Bitmap?, seed: String): String {
+        if (bmp == null || bmp.isRecycled || bmp.width <= 1 || bmp.height <= 1) return ""
+        return try {
+            val dir = File(cacheDir, "notif_pics").apply { mkdirs() }
+            val safeName = "pic_${kotlin.math.abs(seed.hashCode())}_${System.currentTimeMillis() % 100000}.jpg"
+            val outFile = File(dir, safeName)
+            FileOutputStream(outFile).use { fos ->
+                bmp.compress(Bitmap.CompressFormat.JPEG, 88, fos)
+            }
+            outFile.absolutePath
+        } catch (_: Exception) {
+            ""
+        }
+    }
+
+    private fun drawableToBitmap(dr: Drawable?): Bitmap? {
+        if (dr == null) return null
+        if (dr is BitmapDrawable && dr.bitmap != null && !dr.bitmap.isRecycled) {
+            return dr.bitmap
+        }
+        val w = dr.intrinsicWidth.coerceAtLeast(1)
+        val h = dr.intrinsicHeight.coerceAtLeast(1)
+        val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bmp)
+        dr.setBounds(0, 0, w, h)
+        dr.draw(canvas)
+        return bmp
+    }
+
+    private fun decodeUriToCache(uriObj: Any?, seed: String): String {
+        val uri: Uri = when (uriObj) {
+            is Uri -> uriObj
+            is String -> if (uriObj.isNotBlank()) Uri.parse(uriObj) else return ""
+            else -> return ""
+        }
+        return try {
+            contentResolver.openInputStream(uri)?.use { input ->
+                val bmp = BitmapFactory.decodeStream(input)
+                saveBitmapToCache(bmp, seed)
+            }.orEmpty()
+        } catch (_: Exception) {
+            ""
+        }
+    }
+
     @Suppress("DEPRECATION")
-    private fun extractPicturePath(extras: Bundle, notifKey: String): String {
+    private fun extractPicturePath(notification: Notification, extras: Bundle, seed: String): String {
+        // 1. EXTRA_PICTURE / EXTRA_PICTURE_ICON (BigPictureStyle)
         try {
-            var bmp: Bitmap? = null
             val picObj = extras.get(Notification.EXTRA_PICTURE)
             if (picObj is Bitmap && !picObj.isRecycled) {
-                bmp = picObj
+                val saved = saveBitmapToCache(picObj, seed)
+                if (saved.isNotEmpty()) return saved
             } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && picObj is Icon) {
-                val dr = picObj.loadDrawable(applicationContext)
-                if (dr is BitmapDrawable && dr.bitmap != null && !dr.bitmap.isRecycled) {
-                    bmp = dr.bitmap
+                val bmp = drawableToBitmap(picObj.loadDrawable(applicationContext))
+                val saved = saveBitmapToCache(bmp, seed)
+                if (saved.isNotEmpty()) return saved
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                val picIcon = extras.getParcelable<Icon>(Notification.EXTRA_PICTURE_ICON)
+                if (picIcon != null) {
+                    val bmp = drawableToBitmap(picIcon.loadDrawable(applicationContext))
+                    val saved = saveBitmapToCache(bmp, seed)
+                    if (saved.isNotEmpty()) return saved
                 }
             }
-            if (bmp != null) {
-                val dir = File(cacheDir, "notif_pics").apply { mkdirs() }
-                val safeName = "pic_${kotlin.math.abs(notifKey.hashCode())}.jpg"
-                val outFile = File(dir, safeName)
-                FileOutputStream(outFile).use { fos ->
-                    bmp.compress(Bitmap.CompressFormat.JPEG, 86, fos)
-                }
-                return outFile.absolutePath
+        } catch (_: Exception) {
+        }
+
+        // 2. Check top-level uri / bigLargeIcon if notification is an image message
+        try {
+            val extraUri = extras.get("android.picture") ?: extras.get("uri")
+            val fromUri = decodeUriToCache(extraUri, seed)
+            if (fromUri.isNotEmpty()) return fromUri
+        } catch (_: Exception) {
+        }
+
+        return ""
+    }
+
+    @Suppress("DEPRECATION")
+    private fun extractBundleImagePath(bundle: Bundle, seed: String): String {
+        // MessagingStyle item can carry "uri" (content://...) + "type" ("image/jpeg", "image/png", ...)
+        try {
+            val mimeType = bundle.getCharSequence("type")?.toString().orEmpty()
+            val uriObj = bundle.get("uri")
+            if (uriObj != null && (mimeType.isEmpty() || mimeType.startsWith("image/", ignoreCase = true))) {
+                val saved = decodeUriToCache(uriObj, seed)
+                if (saved.isNotEmpty()) return saved
             }
         } catch (_: Exception) {
         }
         return ""
+    }
+
+    @Suppress("DEPRECATION")
+    private fun extractFallbackLargeIcon(notification: Notification, extras: Bundle, seed: String): String {
+        // Zalo & Messenger sometimes attach the photo thumbnail in largeIcon when text is "[Hình ảnh]"
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                val largeIcon: Icon? = notification.getLargeIcon()
+                if (largeIcon != null) {
+                    val bmp = drawableToBitmap(largeIcon.loadDrawable(applicationContext))
+                    // Only use if it's a real image (not tiny badge)
+                    if (bmp != null && bmp.width >= 64 && bmp.height >= 64) {
+                        val saved = saveBitmapToCache(bmp, seed)
+                        if (saved.isNotEmpty()) return saved
+                    }
+                }
+            }
+            val legacyLarge = extras.getParcelable<Bitmap>(Notification.EXTRA_LARGE_ICON)
+            if (legacyLarge != null && !legacyLarge.isRecycled && legacyLarge.width >= 64) {
+                val saved = saveBitmapToCache(legacyLarge, seed)
+                if (saved.isNotEmpty()) return saved
+            }
+        } catch (_: Exception) {
+        }
+        return ""
+    }
+
+    private fun looksLikeImageMessage(text: String): Boolean {
+        val lower = text.trim().lowercase()
+        return lower == "[hình ảnh]" ||
+            lower == "[ảnh]" ||
+            lower == "[photo]" ||
+            lower == "[image]" ||
+            lower.contains("đã gửi 1 ảnh") ||
+            lower.contains("đã gửi một ảnh") ||
+            lower.contains("đã gửi ảnh") ||
+            lower.contains("sent a photo") ||
+            lower.contains("sent an image")
     }
 
     @Suppress("DEPRECATION")
@@ -122,17 +232,22 @@ class ChatNotificationService : NotificationListenerService() {
             ?: extras.getCharSequence(Notification.EXTRA_TITLE)?.toString()?.trim()
             ?: return false
 
-        val picturePath = extractPicturePath(extras, sbn.key)
         val fallbackTime = if (sbn.postTime > 0) sbn.postTime else System.currentTimeMillis()
+        val bigPicturePath = extractPicturePath(notification, extras, "${sbn.key}_$fallbackTime")
         val extracted = mutableListOf<ChatMessage>()
 
         val parcelables = extras.getParcelableArray(Notification.EXTRA_MESSAGES)
         if (parcelables != null && parcelables.isNotEmpty()) {
             for ((idx, item) in parcelables.withIndex()) {
                 val bundle = item as? Bundle ?: continue
-                val text = bundle.getCharSequence("text")?.toString()?.trim()
-                    ?: if (picturePath.isNotEmpty()) "[Hình ảnh]" else continue
-                if (text.isEmpty() || isNoiseMessage(text)) continue
+                val bundleImg = extractBundleImagePath(bundle, "${sbn.key}_${fallbackTime}_$idx")
+                val rawText = bundle.getCharSequence("text")?.toString()?.trim().orEmpty()
+                val text = when {
+                    rawText.isNotEmpty() -> rawText
+                    bundleImg.isNotEmpty() || bigPicturePath.isNotEmpty() -> "[Hình ảnh]"
+                    else -> continue
+                }
+                if (isNoiseMessage(text)) continue
 
                 var msgSender = defaultTitle
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
@@ -144,6 +259,16 @@ class ChatNotificationService : NotificationListenerService() {
                 }
                 val time = bundle.getLong("time", fallbackTime + idx)
                 val safeTime = if (time > 0) time else fallbackTime + idx
+
+                var resolvedImg = when {
+                    bundleImg.isNotEmpty() -> bundleImg
+                    idx == parcelables.lastIndex && bigPicturePath.isNotEmpty() -> bigPicturePath
+                    else -> ""
+                }
+                if (resolvedImg.isEmpty() && looksLikeImageMessage(text)) {
+                    resolvedImg = extractFallbackLargeIcon(notification, extras, "${sbn.key}_large_$idx")
+                }
+
                 extracted.add(
                     ChatMessage(
                         id = "${sbn.key}_${safeTime}_${text.hashCode()}_$idx",
@@ -153,7 +278,7 @@ class ChatNotificationService : NotificationListenerService() {
                         sender = msgSender,
                         content = text,
                         timestamp = safeTime,
-                        imageUri = if (idx == parcelables.lastIndex) picturePath else ""
+                        imageUri = resolvedImg
                     )
                 )
             }
@@ -166,6 +291,10 @@ class ChatNotificationService : NotificationListenerService() {
                     val line = lineCs?.toString()?.trim() ?: continue
                     if (line.isEmpty() || isNoiseMessage(line)) continue
                     val safeTime = fallbackTime + idx
+                    var resolvedImg = if (idx == textLines.lastIndex) bigPicturePath else ""
+                    if (resolvedImg.isEmpty() && looksLikeImageMessage(line)) {
+                        resolvedImg = extractFallbackLargeIcon(notification, extras, "${sbn.key}_line_large_$idx")
+                    }
                     extracted.add(
                         ChatMessage(
                             id = "${sbn.key}_line_${safeTime}_${line.hashCode()}_$idx",
@@ -175,7 +304,7 @@ class ChatNotificationService : NotificationListenerService() {
                             sender = defaultTitle,
                             content = line,
                             timestamp = safeTime,
-                            imageUri = if (idx == textLines.lastIndex) picturePath else ""
+                            imageUri = resolvedImg
                         )
                     )
                 }
@@ -186,9 +315,13 @@ class ChatNotificationService : NotificationListenerService() {
             val rawText = extras.getCharSequence(Notification.EXTRA_BIG_TEXT)?.toString()?.trim()
                 ?.takeIf { it.isNotEmpty() }
                 ?: extras.getCharSequence(Notification.EXTRA_TEXT)?.toString()?.trim()
-                ?: if (picturePath.isNotEmpty()) "[Hình ảnh]" else return false
+                ?: if (bigPicturePath.isNotEmpty()) "[Hình ảnh]" else return false
 
             if (rawText.isEmpty() || isNoiseMessage(rawText)) return false
+            var resolvedImg = bigPicturePath
+            if (resolvedImg.isEmpty() && looksLikeImageMessage(rawText)) {
+                resolvedImg = extractFallbackLargeIcon(notification, extras, "${sbn.key}_single_large")
+            }
             extracted.add(
                 ChatMessage(
                     id = "${sbn.key}_${fallbackTime}_${rawText.hashCode()}",
@@ -198,7 +331,7 @@ class ChatNotificationService : NotificationListenerService() {
                     sender = defaultTitle,
                     content = rawText,
                     timestamp = fallbackTime,
-                    imageUri = picturePath
+                    imageUri = resolvedImg
                 )
             )
         }

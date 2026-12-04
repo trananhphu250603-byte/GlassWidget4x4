@@ -74,17 +74,20 @@ object MessageStore {
         for (rawMsg in incoming) {
             val tag = normalizeTag(rawMsg.appTag, rawMsg.packageName)
             val msg = rawMsg.copy(appTag = tag)
-            val alreadyExists = list.any { existing ->
+            val existingIdx = list.indexOfFirst { existing ->
                 (existing.id.isNotEmpty() && existing.id == msg.id) ||
                     (
                         existing.packageName == msg.packageName &&
                             existing.sender.equals(msg.sender, ignoreCase = true) &&
                             existing.content == msg.content &&
-                            kotlin.math.abs(existing.timestamp - msg.timestamp) < 3_000L
+                            kotlin.math.abs(existing.timestamp - msg.timestamp) < 5_000L
                         )
             }
-            if (!alreadyExists) {
+            if (existingIdx == -1) {
                 list.add(0, msg)
+                changed = true
+            } else if (msg.imageUri.isNotEmpty() && list[existingIdx].imageUri.isEmpty()) {
+                list[existingIdx] = list[existingIdx].copy(imageUri = msg.imageUri)
                 changed = true
             }
         }
